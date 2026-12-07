@@ -376,7 +376,9 @@ $('#rateForm').addEventListener('submit', async e => {
   if (!CARATS.every(k => r[k] > 1000)) return;
   if (!confirm(a('confirm_rates'))) return;
   const btn = $('#rPublish'); btn.disabled = true;
-  try { await fb.publishRates(r, user && user.email); ratesDirty = false; MJ.toast(a('published')); } catch (err) { fail(err); }
+  // the last published rate that differs from today's — shown to customers as ▲ / ▼
+  const prev = rateHist.find(h => h && CARATS.every(k => +h[k] > 0) && CARATS.some(k => Math.round(+h[k]) !== r[k]));
+  try { await fb.publishRates(r, user && user.email, prev || null); ratesDirty = false; MJ.toast(a('published')); } catch (err) { fail(err); }
   btn.disabled = false;
 });
 

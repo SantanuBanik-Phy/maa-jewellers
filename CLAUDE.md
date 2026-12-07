@@ -75,6 +75,15 @@ Hosted on Vercel from this repo: every push to `main` redeploys automatically.
 - Page change (non-lite): gold seam sweep — complementary masks on `::view-transition-old/new(root)` over a gold `::view-transition`
   background. Lite: quick fade. Phones ≤760px: bottom `.tabbar` (Home/Shop/Calc/Cart/Account, `TABS`/`TAB_OF`) replaces the cart FAB
   and header account/cart icons; its gold marker `.tb-ind` has `view-transition-name: tbind` so it glides between pages.
+- v9 scrolling: CSS scroll-driven animations (`@supports (animation-timeline: view())`): `.reveal` (not hero) and the cards of
+  `.grid/.cat-show/.features/.how/.paygrid/.rate-grid` rise via `translate`/`scale`/`opacity` (never `transform` — tilt owns it),
+  staggered with animation-range offsets; `.sec-head::before` gold seam; hero parallax ≥761px; `.progress` on scroll(root)
+  (initProgress JS only as fallback). Other browsers keep the IntersectionObserver fade.
+- v9 app: `sw.js` (network-first 3.5 s for pages/CSS/JS, cache-first for photos/fonts/Firebase SDK, never /api, admin, Firebase
+  data; bump `V` to reset) + `manifest.webmanifest` + `assets/icons/`; registered by `initApp()` (skipped on localhost unless LS
+  `mj_sw`), install card from the 2nd visit (`beforeinstallprompt`). Product links `shop.html?p=<id>` open the quick view
+  (`wantQV`), quick view has Share, LS `mj_recent` → `#recentRow` on the shop. Admin publish sends `prev` (last different rate)
+  into `public/rates` → home rate cards show ▲/▼ (`rateChange`). Tapping the active tab scrolls to top. Photos use srcset + CORS.
 - Page changes use cross-document View Transitions + speculation-rules prefetch; fonts load non-blocking; Firebase loads on idle
   for home/shop/about/contact/calc. Admin redraws only the visible tab once per frame (`refresh()`, `shown()`), orders page in 40s.
 

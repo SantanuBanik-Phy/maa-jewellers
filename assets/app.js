@@ -274,6 +274,10 @@ bn: {
   my_orders: 'এই ডিভাইসের অর্ডার', no_orders: 'এই ডিভাইসে এখনো কোনো অর্ডার নেই', not_found: 'এই নম্বরে কোনো অর্ডার পাওয়া যায়নি', track_off: 'অনলাইন ট্র্যাকিং এখনো চালু হয়নি — হোয়াটসঅ্যাপে যোগাযোগ করুন।', searching: 'খোঁজা হচ্ছে…',
   order_placed: '✦ অর্ডার সম্পন্ন — চালান তৈরি হয়েছে', order_saved_local: 'ইন্টারনেট সমস্যা — অর্ডার ডিভাইসে সংরক্ষিত, সংযোগ পেলে পাঠানো হবে', order_denied: 'অর্ডারটি এখন দোকানের সার্ভারে সেভ করা গেল না — চালান পাতা থেকে হোয়াটসঅ্যাপে অর্ডারটি পাঠান, দোকান নিশ্চিত করবে।', placing: 'অর্ডার পাঠানো হচ্ছে…',
   sold_out: 'স্টক শেষ', photo_note: 'ছবি প্রতীকী — আসল গহনা দোকানে বা হোয়াটসঅ্যাপে দেখে নিন।', photo_by: 'ছবি',
+  share: 'শেয়ার', share_done: 'লিংক কপি হয়েছে — যে কাউকে পাঠান', recent: 'সম্প্রতি দেখেছেন', recent_clear: 'মুছুন',
+  chg_up: '{m} বেশি · আগের দর {d}', chg_down: '{m} কম · আগের দর {d}', chg_same: 'আগের দরের মতোই',
+  offline: 'ইন্টারনেট নেই — শেষ দেখা পাতা ও দাম দেখানো হচ্ছে', online: 'আবার অনলাইনে ✓',
+  inst_t: 'মা জুয়েলার্স অ্যাপ', inst_p: 'হোম স্ক্রিনে রাখুন — এক ট্যাপে খুলবে, দুর্বল নেটেও চলবে।', inst_yes: 'অ্যাপ হিসেবে রাখুন', inst_no: 'এখন না', inst_ok: 'অ্যাপ যোগ হয়েছে ✓',
   rate_meta_live: 'বাজুস দর · দোকান থেকে লাইভ হালনাগাদ · কার্যকর: {d}', order_id: 'অর্ডার নং', view: 'দেখুন', cloud_ok: 'দোকানের সিস্টেমে জমা হয়েছে ✓',
   wa_hi: 'আসসালামু আলাইকুম / নমস্কার, মা জুয়েলার্স। আমি গহনা সম্পর্কে জানতে চাই।',
   wa_enq: 'এই গহনাটি সম্পর্কে জানতে চাই', wa_order: 'নতুন অর্ডার', wa_inv: 'চালান', wa_from: 'ওয়েবসাইট থেকে পাঠানো', wa_est: 'আনুমানিক মূল্য'
@@ -469,6 +473,10 @@ en: {
   my_orders: 'Orders on this device', no_orders: 'No orders on this device yet', not_found: 'No order found with this number', track_off: 'Online tracking is not switched on yet — please contact us on WhatsApp.', searching: 'Searching…',
   order_placed: '✦ Order placed — invoice created', order_saved_local: 'Connection problem — order saved on this device and will be sent when online', order_denied: 'The order could not be saved on the shop server right now — send it on WhatsApp from the invoice page and the shop will confirm.', placing: 'Placing order…',
   sold_out: 'Sold out', photo_note: 'Photos are for illustration — see the actual piece in store or on WhatsApp.', photo_by: 'Photo',
+  share: 'Share', share_done: 'Link copied — send it to anyone', recent: 'Recently viewed', recent_clear: 'Clear',
+  chg_up: '{m} up · last rate {d}', chg_down: '{m} down · last rate {d}', chg_same: 'Same as the last rate',
+  offline: 'No internet — showing the pages and prices you saw last', online: 'Back online ✓',
+  inst_t: 'Maa Jewellers app', inst_p: 'Keep it on your home screen — opens in one tap, works on a weak connection.', inst_yes: 'Add the app', inst_no: 'Not now', inst_ok: 'App added ✓',
   rate_meta_live: 'BAJUS rate · updated live by the shop · effective {d}', order_id: 'Order no.', view: 'View', cloud_ok: 'Received by the shop system ✓',
   wa_hi: 'Hello Maa Jewellers, I would like to know about your jewellery.',
   wa_enq: 'I would like to know about this piece', wa_order: 'New order', wa_inv: 'Invoice', wa_from: 'Sent from the website', wa_est: 'Estimated price'
@@ -530,7 +538,8 @@ const ktLabel = (k) => k === 'trad' ? t('kt_short_trad') : ({ k22: '22K', k21: '
 const prod = (id) => catalog.find(p => p.id === id) || PRODUCTS.find(p => p.id === id);
 const pName = (p) => (p ? ((p.name && (p.name[lang] || p.name.en)) || '') : '');
 const imgSrc = (p, w = 600) => !p || !p.img ? '' : /^(https?:|data:)/.test(p.img) ? p.img : `https://images.unsplash.com/photo-${p.img}?w=${w}&h=${w}&fit=crop&q=72&auto=format`;
-const photo = (p, w, cls = 'ph') => p && p.img ? `<img class="${cls}" src="${imgSrc(p, w)}" alt="${esc(pName(p))}" loading="lazy" decoding="async" onload="this.classList.add('ok')" onerror="this.remove()">` : '';
+const isUns = (p) => p && p.img && !/^(https?:|data:)/.test(p.img);
+const photo = (p, w, cls = 'ph') => p && p.img ? `<img class="${cls}" src="${imgSrc(p, w)}"${isUns(p) ? ` srcset="${imgSrc(p, 360)} 360w, ${imgSrc(p, 600)} 600w, ${imgSrc(p, 900)} 900w" sizes="${w >= 900 ? '(max-width:760px) 92vw, 460px' : '(max-width:640px) 46vw, (max-width:1100px) 31vw, 300px'}" crossorigin="anonymous"` : ''} alt="${esc(pName(p))}" loading="lazy" decoding="async" onload="this.classList.add('ok')" onerror="this.remove()">` : '';
 const lineThumb = (l) => { const p = l.pid ? prod(l.pid) : null; return `<div class="thumb">${art(l.cat || 'custom', l.gem)}${photo(p, 160)}</div>`; };
 const waLink = (text) => 'https://wa.me/' + CONFIG.whatsapp + (text ? '?text=' + encodeURIComponent(text) : '');
 const openWA = (text) => { window.open(waLink(text), '_blank', 'noopener'); };
@@ -699,6 +708,8 @@ function emblem(opts = {}) {
 }
 
 const ICON = {
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg>',
+  appDl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10 18.5h4"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>',
   google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>',
@@ -1019,6 +1030,7 @@ function renderRateBoard() {
         <h3>${t(k)} · ${t(k + '_s')}</h3>
         <div class="big" data-count="${Math.round(rateOf(k))}">${money(rateOf(k))}</div>
         <div class="per">${t('per_bhori')} · ${money(rateOf(k) / GRAM)} ${t('per_gram')}</div>
+        ${rateChange(k)}
       </article>`).join('')}</div>
     <div class="rate-foot glass"><div class="meta"><span class="ic">${ICON.cal}</span><span>${meta}</span></div>
       <span class="lockpill">${ICON.lock}<span>${t('est_note')}</span></span></div>
@@ -1026,6 +1038,13 @@ function renderRateBoard() {
   renderIntlPanel();
   bindTilt(el);
   if (!countedOnce) { countedOnce = true; countUp(el); }
+}
+/* ▲ / ▼ against the rate the shop published before this one (sent with each publish from the admin panel) */
+function rateChange(k) {
+  const pv = official.prev; if (!pv || official.from !== 'firebase' || !toNum(pv[k]) || lockValid()) return '';
+  const d = Math.round(rateOf(k) - toNum(pv[k]));
+  if (!d) return `<div class="chg same">● ${t('chg_same')}</div>`;
+  return `<div class="chg ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${t(d > 0 ? 'chg_up' : 'chg_down', { m: money(Math.abs(d)), d: fdate(pv.date) })}</div>`;
 }
 function countUp(root) {
   if (reduce) return;
@@ -1120,6 +1139,7 @@ function renderShop() {
 }
 function bindShop() {
   if (!$('#shopGrid')) return;
+  if (!$('#recentRow')) $('#shopGrid').insertAdjacentHTML('beforebegin', '<div class="recent-row" id="recentRow" hidden></div>');
   const hashCat = (location.hash || '').replace('#', '');
   if (CATS.includes(hashCat)) shopState.cat = hashCat;
   $('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { shopState.cat = b.dataset.cat; renderShop(); } });
@@ -1127,12 +1147,34 @@ function bindShop() {
   $('#sort').addEventListener('change', e => { shopState.sort = e.target.value; renderShop(); });
 }
 
+/* product link: shop.html?p=<id> opens that piece straight away (for WhatsApp / Facebook shares) */
+const prodLink = (id) => location.origin + '/shop.html?p=' + encodeURIComponent(id);
+async function shareProduct(id) {
+  const p = prod(id); if (!p) return;
+  const url = prodLink(id), title = pName(p) + ' · ' + t('brand');
+  const text = `${pName(p)} — ${t('cat_' + p.cat)} · ${weightText(p.w)} · ${t('est')} ${money(estimate(p, qvState.kt || p.kt).total)}`;
+  if (navigator.share) { try { await navigator.share({ title, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  copyText(url).then(() => toast(t('share_done')));
+}
+let wantQV = PAGE === 'shop' ? new URLSearchParams(location.search).get('p') : null;
+function openWanted() { if (wantQV && prod(wantQV)) { const id = wantQV; wantQV = null; openQV(id); } }
+/* recently viewed row on the shop page */
+function renderRecent() {
+  const host = $('#recentRow'); if (!host) return;
+  const list = LS.get('mj_recent', []).map(prod).filter(p => p && !p.hidden).slice(0, 8);
+  if (!list.length) { host.hidden = true; host.innerHTML = ''; return; }
+  host.hidden = false;
+  host.innerHTML = `<div class="rr-h"><b>${t('recent')}</b><button class="linkbtn" type="button" data-recent-clear>${t('recent_clear')}</button></div>
+    <div class="rr-list">${list.map(p => `<button class="rr glass" type="button" data-qv="${p.id}"><span class="rr-img">${art(p.cat, p.gem)}${photo(p, 360)}</span><span class="rr-t">${esc(pName(p))}</span><b>${money(estimate(p, p.kt).total)}</b></button>`).join('')}</div>`;
+}
+
 /* quick view */
 let qvState = { id: null, kt: null };
 function openQV(id) {
   const p = prod(id); if (!p) return;
   qvState = { id, kt: qvState.id === id && qvState.kt ? qvState.kt : p.kt };
-  renderQV();
+  const rec = LS.get('mj_recent', []).filter(x => x !== id); rec.unshift(id); LS.set('mj_recent', rec.slice(0, 10));
+  renderQV(); renderRecent();
   const d = $('#qvDlg'); d.showModal ? d.showModal() : d.setAttribute('open', '');
 }
 function renderQV() {
@@ -1157,6 +1199,7 @@ function renderQV() {
         <div class="stack">
           <button class="btn btn-gold" type="button" data-add="${p.id}" data-kt="${qvState.kt}" ${p.soldOut ? 'disabled' : ''}>${ICON.cartAdd}<span>${t('add_cart')}</span></button>
           <a class="btn btn-wa" href="${waLink(productMsg(p, qvState.kt))}" target="_blank" rel="noopener">${ICON.wa}<span>${t('enquire')}</span></a>
+          <button class="btn btn-line" type="button" data-share="${p.id}">${ICON.share}<span>${t('share')}</span></button>
         </div>
       </div>
     </div>`;
@@ -2054,6 +2097,7 @@ function initSheen() {
 }
 function initProgress() {
   const p = $('#progress');
+  if (!p || (window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()'))) return;
   let h = 0;
   const measure = () => { h = document.documentElement.scrollHeight - innerHeight; };
   const upd = raf1(() => { if (!h) measure(); p.style.setProperty('--p', h > 0 ? Math.min(1, scrollY / h).toFixed(4) : 0); });
@@ -2546,7 +2590,8 @@ function loadFirebase() {
       if (!r || !CARATS.every(k => toNum(r[k]))) return;
       const before = official;
       official = { from: 'firebase', date: r.date || todayKey() }; CARATS.forEach(k => { official[k] = toNum(r[k]); });
-      LS.set('mj_rates_cache', Object.assign({ date: official.date }, ...CARATS.map(k => ({ [k]: official[k] }))));
+      if (r.prev && CARATS.every(k => toNum(r.prev[k]))) official.prev = r.prev;
+      LS.set('mj_rates_cache', Object.assign({ date: official.date, prev: official.prev || null }, ...CARATS.map(k => ({ [k]: official[k] }))));
       if (PAGE === 'pay' && lockState && Date.now() - lockState.at < 20000 && CARATS.some(k => before[k] !== official[k])) ensureLock(true);
       rerenderRates();
     });
@@ -2557,7 +2602,7 @@ function loadFirebase() {
       catalog = list.map(normProduct);
       LS.set('mj_catalog_cache', catalog.map(p => Object.assign({}, p, { img: /^data:/.test(p.img || '') ? '' : p.img })));
       if (PAGE === 'home') { renderFeatured(); renderCatShow(); }
-      if (PAGE === 'shop') renderShop();
+      if (PAGE === 'shop') { renderShop(); renderRecent(); openWanted(); }
       if (PAGE === 'account') renderAccount();
       if (PAGE === 'cart') renderCart();
     });
@@ -2575,6 +2620,34 @@ function loadFirebase() {
 /* =====================================================================
    GLOBAL EVENTS
    ===================================================================== */
+/* Offline + installable app. The service worker is skipped on localhost (tests) unless LS mj_sw is set. */
+let installEvt = null;
+function initApp() {
+  if (PAGE === 'admin' || !('serviceWorker' in navigator)) return;
+  const local = /^(localhost|127\.)/.test(location.hostname);
+  if (!local || LS.get('mj_sw', false)) {
+    const go = () => navigator.serviceWorker.register('/sw.js').catch(() => {});
+    document.readyState === 'complete' ? setTimeout(go, 1200) : addEventListener('load', () => setTimeout(go, 1200), { once: true });
+  }
+  const visits = LS.get('mj_visits', 0) + 1; LS.set('mj_visits', visits);
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); installEvt = e;
+    const snooze = LS.get('mj_inst_snooze', 0);
+    if (visits >= 2 && Date.now() > snooze && !matchMedia('(display-mode: standalone)').matches) setTimeout(showInstall, 2500);
+  });
+  addEventListener('appinstalled', () => { hideInstall(); toast(t('inst_ok')); LS.set('mj_inst_snooze', Date.now() + 365 * 864e5); });
+}
+function showInstall() {
+  if (!installEvt || $('#instCard')) return;
+  document.body.insertAdjacentHTML('beforeend', `<div class="inst-card glass" id="instCard" role="dialog" aria-labelledby="instT">
+    <img src="assets/icons/icon-192.png" alt="" width="52" height="52">
+    <div><b id="instT">${t('inst_t')}</b><p>${t('inst_p')}</p>
+      <div class="inst-btns"><button class="btn btn-gold sm" type="button" id="instYes">${ICON.appDl}<span>${t('inst_yes')}</span></button><button class="btn btn-line sm" type="button" id="instNo">${t('inst_no')}</button></div></div></div>`);
+  requestAnimationFrame(() => $('#instCard').classList.add('show'));
+  $('#instYes').onclick = async () => { const e = installEvt; installEvt = null; hideInstall(); if (e) { e.prompt(); try { await e.userChoice; } catch (x) {} } };
+  $('#instNo').onclick = () => { LS.set('mj_inst_snooze', Date.now() + 14 * 864e5); hideInstall(); };
+}
+function hideInstall() { const c = $('#instCard'); if (c) { c.classList.remove('show'); setTimeout(() => c.remove(), 400); } }
 function closeDialogs() { $$('dialog[open]').forEach(d => d.close ? d.close() : d.removeAttribute('open')); }
 function bindGlobal() {
   document.addEventListener('click', e => {
@@ -2583,6 +2656,9 @@ function bindGlobal() {
     const wb = T.closest('[data-wish]'); if (wb) { e.preventDefault(); e.stopPropagation(); toggleWish(wb.dataset.wish, wb); return; }
     const qv = T.closest('[data-qv]'); if (qv) { e.preventDefault(); openQV(qv.dataset.qv); return; }
     const qkt = T.closest('[data-qkt]'); if (qkt) { qvState.kt = qkt.dataset.qkt; renderQV(); return; }
+    const sh = T.closest('[data-share]'); if (sh) { e.preventDefault(); shareProduct(sh.dataset.share); return; }
+    if (T.closest('[data-recent-clear]')) { LS.set('mj_recent', []); renderRecent(); return; }
+    const tab = T.closest('#tabbar a.on'); if (tab && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
     const cp = T.closest('[data-copy],[data-copy-amt]');
     if (cp) {
       const v = cp.hasAttribute('data-copy-amt') ? String(payAmount(totals())) : cp.dataset.copy;
@@ -2681,6 +2757,10 @@ loadRatesFile();
 if (['home', 'shop', 'about', 'contact', 'calc'].includes(PAGE)) (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => loadFirebase(), { timeout: 2200 });
 else loadFirebase();
 if (PAGE === 'pay' || PAGE === 'invoice') loadSslConfig();
+renderRecent(); openWanted();
+addEventListener('offline', () => toast(t('offline'), true));
+addEventListener('online', () => toast(t('online')));
+initApp();
 liveTick();
 setInterval(liveTick, CONFIG.liveEverySec * 1000);
 setInterval(updateAgo, 1000);
