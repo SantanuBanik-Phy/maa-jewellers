@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Espresso of the shop's dark theme (manifest background_color) and the gold of the logo -->
+    <color name="barColor">#120D06</color>
+    <color name="splashColor">#120D06</color>
+    <color name="iconBackground">#17110A</color>
+    <color name="scBackground">#1E160C</color>
+    <color name="gold">#E2BF55</color>
+</resources>

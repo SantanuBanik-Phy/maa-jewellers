@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shop"
+        android:enabled="true"
+        android:icon="@drawable/sc_shop"
+        android:shortcutShortLabel="@string/sc_shop"
+        android:shortcutLongLabel="@string/sc_shop_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.maajewellers.app"
+            android:targetClass="com.maajewellers.app.LauncherActivity"
+            android:data="https://maa-jewellers-shop.vercel.app/shop.html" />
+        <categories android:name="android.intent.category.LAUNCHER" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="rates"
+        android:enabled="true"
+        android:icon="@drawable/sc_rates"
+        android:shortcutShortLabel="@string/sc_rates"
+        android:shortcutLongLabel="@string/sc_rates_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.maajewellers.app"
+            android:targetClass="com.maajewellers.app.LauncherActivity"
+            android:data="https://maa-jewellers-shop.vercel.app/index.html#rates" />
+        <categories android:name="android.intent.category.LAUNCHER" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="calc"
+        android:enabled="true"
+        android:icon="@drawable/sc_calc"
+        android:shortcutShortLabel="@string/sc_calc"
+        android:shortcutLongLabel="@string/sc_calc_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.maajewellers.app"
+            android:targetClass="com.maajewellers.app.LauncherActivity"
+            android:data="https://maa-jewellers-shop.vercel.app/calculator.html" />
+        <categories android:name="android.intent.category.LAUNCHER" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="track"
+        android:enabled="true"
+        android:icon="@drawable/sc_track"
+        android:shortcutShortLabel="@string/sc_track"
+        android:shortcutLongLabel="@string/sc_track_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.maajewellers.app"
+            android:targetClass="com.maajewellers.app.LauncherActivity"
+            android:data="https://maa-jewellers-shop.vercel.app/track.html" />
+        <categories android:name="android.intent.category.LAUNCHER" />
+    </shortcut>
+</shortcuts>

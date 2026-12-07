@@ -1,0 +1,153 @@
+# Builds the Maa Jewellers Android app (android/) and publishes it as a GitHub release:
+#   maa-jewellers.apk  → direct install on phones (the site links to it as /app.apk)
+#   maa-jewellers.aab  → upload to Google Play Console
+# Runs when android/ changes, or by hand: Actions → "Android app" → Run workflow.
+name: Android app
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android-app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-app
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      signed: ${{ steps.key.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Signing key
+        id: key
+        env:
+          PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: bash android/ci/key.sh
+
+      - name: Build the app
+        working-directory: android
+        env:
+          KEYSTORE_FILE: ${{ steps.key.outputs.ks }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEY_PASS }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          if [ "${{ steps.key.outputs.signed }}" = "true" ]; then
+            ./gradlew --no-daemon assembleRelease bundleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../maa-jewellers.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../maa-jewellers.aab
+          else
+            ./gradlew --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../maa-jewellers.apk
+          fi
+
+      - name: Check the app
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging maa-jewellers.apk | head -4
+          "$BT/apksigner" verify --print-certs maa-jewellers.apk | tee certs.txt
+          if [ "${{ steps.key.outputs.signed }}" = "true" ]; then
+            FP=$(awk '/SHA-256 digest/{print toupper($NF); exit}' certs.txt | sed 's/../&:/g; s/:$//')
+            grep -q "$FP" .well-known/assetlinks.json || { echo "::error::assetlinks.json does not list $FP"; exit 1; }
+            echo "Signed with $FP — matches the website's assetlinks.json"
+          fi
+          ls -l maa-jewellers.*
+
+      - name: Publish release
+        if: steps.key.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="app-v1.0.${{ github.run_number }}"
+          cat > notes.md <<'EOF'
+          **মা জুয়েলার্স Android অ্যাপ** · Maa Jewellers Android app
+
+          - `maa-jewellers.apk` — ফোনে সরাসরি ইনস্টল করুন (install directly on a phone)
+          - `maa-jewellers.aab` — Google Play Console-এ আপলোডের জন্য (for Google Play)
+
+          ইনস্টল: ফাইলটি খুলুন → “অজানা উৎস / Install unknown apps” অনুমতি দিন → ইনস্টল।
+          EOF
+          gh release create "$TAG" maa-jewellers.apk maa-jewellers.aab \
+            --title "মা জুয়েলার্স অ্যাপ 1.0.${{ github.run_number }}" --notes-file notes.md --latest
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: maa-jewellers.apk
+          retention-days: 14
+
+  # Starts the app on an Android emulator and takes screenshots, so every build is seen running.
+  smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            mkdir -p shots
+            adb install -r maa-jewellers.apk
+            adb shell am start -n com.maajewellers.app/.LauncherActivity
+            sleep 4
+            adb exec-out screencap -p > shots/1-open.png
+            sleep 45
+            adb exec-out screencap -p > shots/2-home.png
+            adb shell am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "https://maa-jewellers-shop.vercel.app/shop.html?p=p05" com.maajewellers.app
+            sleep 30
+            adb exec-out screencap -p > shots/3-product-link.png
+            adb shell dumpsys activity activities | grep -E "ResumedActivity" > shots/activity.txt || true
+            adb shell pm get-app-links com.maajewellers.app > shots/app-links.txt || true
+            adb logcat -d -s TwaLauncher:* LauncherActivity:* TWA:* > shots/logcat.txt || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/
+          retention-days: 14
+
+      - name: Attach screenshots to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          if [ "${{ needs.build.outputs.signed }}" = "true" ]; then
+            gh release upload "app-v1.0.${{ github.run_number }}" shots/*.png --clobber -R "$R"
+          else
+            # Preview builds keep their screenshots on a test pre-release (never marked latest)
+            gh release view app-preview -R "$R" >/dev/null 2>&1 || \
+              gh release create app-preview -R "$R" --prerelease --latest=false --title "App preview screenshots" --notes "Test screenshots of the preview build. Not for customers."
+            gh release upload app-preview shots/*.png shots/*.txt --clobber -R "$R"
+          fi

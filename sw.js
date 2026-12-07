@@ -64,7 +64,8 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(req.url);
   if (u.origin === self.location.origin) {
     const p = u.pathname;
-    if (p.startsWith('/api/') || p === '/admin.html' || p.startsWith('/assets/admin') || p === '/sw.js') return;
+    if (p.startsWith('/api/') || p === '/admin.html' || p.startsWith('/assets/admin') || p === '/sw.js' ||
+        p.startsWith('/.well-known/') || p.endsWith('.apk')) return;
     if (p.startsWith('/assets/img/') || p.startsWith('/assets/icons/')) return e.respondWith(cacheFirst(req));
     return e.respondWith(networkFirst(req, u));
   }

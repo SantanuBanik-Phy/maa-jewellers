@@ -277,6 +277,9 @@ bn: {
   share: 'শেয়ার', share_done: 'লিংক কপি হয়েছে — যে কাউকে পাঠান', recent: 'সম্প্রতি দেখেছেন', recent_clear: 'মুছুন',
   chg_up: '{m} বেশি · আগের দর {d}', chg_down: '{m} কম · আগের দর {d}', chg_same: 'আগের দরের মতোই',
   offline: 'ইন্টারনেট নেই — শেষ দেখা পাতা ও দাম দেখানো হচ্ছে', online: 'আবার অনলাইনে ✓',
+  apk_link: 'Android অ্যাপ', apk_t: 'মা জুয়েলার্স Android অ্যাপ', apk_p: 'দর, শপ, অর্ডার আর পেমেন্ট — সব এক ট্যাপে, ফোনের হোম স্ক্রিন থেকে।',
+  apk_s1: 'নিচের বোতামে চাপ দিন — অ্যাপের ফাইলটি ডাউনলোড হবে।', apk_s2: 'ডাউনলোড শেষে ফাইলটি খুলুন। ফোন অনুমতি চাইলে “এই উৎস থেকে অনুমতি দিন” চালু করুন।', apk_s3: '“ইনস্টল” চাপুন — হোম স্ক্রিনে মা জুয়েলার্সের আইকন চলে আসবে।',
+  apk_btn: 'অ্যাপ ডাউনলোড করুন', apk_note: 'Chrome সতর্ক করলে “তবুও ডাউনলোড করুন” চাপুন — ফাইলটি আমাদের দোকানের নিজের অ্যাপ।', apk_started: 'ডাউনলোড শুরু হয়েছে — শেষ হলে ফাইলটি খুলুন',
   inst_t: 'মা জুয়েলার্স অ্যাপ', inst_p: 'হোম স্ক্রিনে রাখুন — এক ট্যাপে খুলবে, দুর্বল নেটেও চলবে।', inst_yes: 'অ্যাপ হিসেবে রাখুন', inst_no: 'এখন না', inst_ok: 'অ্যাপ যোগ হয়েছে ✓',
   rate_meta_live: 'বাজুস দর · দোকান থেকে লাইভ হালনাগাদ · কার্যকর: {d}', order_id: 'অর্ডার নং', view: 'দেখুন', cloud_ok: 'দোকানের সিস্টেমে জমা হয়েছে ✓',
   wa_hi: 'আসসালামু আলাইকুম / নমস্কার, মা জুয়েলার্স। আমি গহনা সম্পর্কে জানতে চাই।',
@@ -476,6 +479,9 @@ en: {
   share: 'Share', share_done: 'Link copied — send it to anyone', recent: 'Recently viewed', recent_clear: 'Clear',
   chg_up: '{m} up · last rate {d}', chg_down: '{m} down · last rate {d}', chg_same: 'Same as the last rate',
   offline: 'No internet — showing the pages and prices you saw last', online: 'Back online ✓',
+  apk_link: 'Android app', apk_t: 'Maa Jewellers Android app', apk_p: 'Rates, shop, orders and payments — one tap from your home screen.',
+  apk_s1: 'Tap the button below to download the app file.', apk_s2: 'Open the file when it finishes. If your phone asks, turn on “Allow from this source”.', apk_s3: 'Tap Install — the Maa Jewellers icon appears on your home screen.',
+  apk_btn: 'Download the app', apk_note: 'If Chrome warns you, tap “Download anyway” — it is our shop’s own app.', apk_started: 'Download started — open the file when it finishes',
   inst_t: 'Maa Jewellers app', inst_p: 'Keep it on your home screen — opens in one tap, works on a weak connection.', inst_yes: 'Add the app', inst_no: 'Not now', inst_ok: 'App added ✓',
   rate_meta_live: 'BAJUS rate · updated live by the shop · effective {d}', order_id: 'Order no.', view: 'View', cloud_ok: 'Received by the shop system ✓',
   wa_hi: 'Hello Maa Jewellers, I would like to know about your jewellery.',
@@ -573,6 +579,14 @@ function words(n) {
    STATE
    ===================================================================== */
 const PAGE = document.body.dataset.page || 'home';
+// Opened inside the Android app (Trusted Web Activity): it starts on ?source=twa or with an android-app:// referrer
+const IN_APP = (() => {
+  try {
+    if (/[?&]source=twa\b/.test(location.search) || /^android-app:\/\/com\.maajewellers\.app/.test(document.referrer)) sessionStorage.setItem('mj_twa', '1');
+    return sessionStorage.getItem('mj_twa') === '1';
+  } catch (e) { return false; }
+})();
+if (IN_APP) document.documentElement.classList.add('in-app');
 let official = Object.assign({ from: 'builtin' }, BUILTIN);
 let override = null;                       // prices are set only by the admin (Firebase)
 const CART_KEY = PAGE === 'admin' ? 'mj_pos_cart' : 'mj_cart', BUYER_KEY = PAGE === 'admin' ? 'mj_pos_buyer' : 'mj_buyer';
@@ -805,13 +819,15 @@ function injectChrome() {
       <div id="drawerLinks"></div>
       <div style="display:flex;gap:8px;margin-top:14px"><button class="tbtn" type="button" data-lang-toggle style="flex:1">${ICON.globe}<span id="langLbl2"></span></button><button class="tbtn" type="button" data-theme-toggle style="flex:1">${ICON.moon}${ICON.sun}</button></div>
       <a class="btn btn-wa" style="margin-top:14px" data-wa href="${waLink()}" target="_blank" rel="noopener">${ICON.wa}<span>${CONFIG.whatsappShow}</span></a>
+      <a class="app-get" style="margin-top:12px" href="app.apk" data-apk>${ICON.appDl}<span data-i18n="apk_link"></span></a>
     </div></div>`;
   document.body.insertAdjacentHTML('afterbegin', sprite + bg + head);
 
   const foot = `<footer class="site-foot"><div class="wrap">
     <div class="foot-grid glass">
       <div><a class="lockup" href="index.html">${emblem()}<span><span class="w1" data-i18n="brand"></span><span class="w2">MAA JEWELLERS</span></span></a>
-        <p data-i18n="foot_about"></p><p><span data-i18n="proprietor"></span>: <b style="color:var(--ink)" data-i18n="owner"></b></p></div>
+        <p data-i18n="foot_about"></p><p><span data-i18n="proprietor"></span>: <b style="color:var(--ink)" data-i18n="owner"></b></p>
+        <a class="app-get" href="app.apk" data-apk>${ICON.appDl}<span data-i18n="apk_link"></span></a></div>
       <div><h4 data-i18n="foot_pages"></h4><div id="footLinks"></div></div>
       <div><h4 data-i18n="foot_rates"></h4><div id="footRates"></div></div>
       <div><h4 data-i18n="foot_contact"></h4>
@@ -2647,6 +2663,28 @@ function showInstall() {
   $('#instYes').onclick = async () => { const e = installEvt; installEvt = null; hideInstall(); if (e) { e.prompt(); try { await e.userChoice; } catch (x) {} } };
   $('#instNo').onclick = () => { LS.set('mj_inst_snooze', Date.now() + 14 * 864e5); hideInstall(); };
 }
+// Android app download: shown on Android phones once the app is published (the site's assetlinks.json names it),
+// never inside the app itself or an installed home-screen app.
+function initApk() {
+  if (PAGE === 'admin' || IN_APP || !/Android/i.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches) return;
+  const ok = () => document.documentElement.classList.add('apk-ok');
+  try { if (sessionStorage.getItem('mj_apk') === '1') return ok(); } catch (e) {}
+  fetch('/.well-known/assetlinks.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
+    if (Array.isArray(j) && j.some(s => s && s.target && s.target.package_name === 'com.maajewellers.app')) {
+      ok(); try { sessionStorage.setItem('mj_apk', '1'); } catch (e) {}
+    }
+  }).catch(() => {});
+}
+function openApk() {
+  if (!$('#apkDlg')) document.body.insertAdjacentHTML('beforeend', '<dialog class="dlg" id="apkDlg" aria-labelledby="apkT"><div class="dlg-in glass" id="apkBody"></div></dialog>');
+  $('#apkBody').innerHTML = `<button class="tbtn dlg-x" type="button" data-close-dlg aria-label="${t('close')}">${ICON.x}</button>
+    <div class="apk-head"><img src="assets/icons/icon-192.png" alt="" width="60" height="60"><div><h3 id="apkT">${t('apk_t')}</h3><p>${t('apk_p')}</p></div></div>
+    <ol class="apk-steps">${['apk_s1', 'apk_s2', 'apk_s3'].map(k => `<li>${t(k)}</li>`).join('')}</ol>
+    <a class="btn btn-gold apk-go" href="app.apk" id="apkGo">${ICON.appDl}<span>${t('apk_btn')}</span></a>
+    <p class="apk-note">${t('apk_note')}</p>`;
+  const d = $('#apkDlg'); d.showModal ? d.showModal() : d.setAttribute('open', '');
+  $('#apkGo').onclick = () => setTimeout(() => toast(t('apk_started')), 400);
+}
 function hideInstall() { const c = $('#instCard'); if (c) { c.classList.remove('show'); setTimeout(() => c.remove(), 400); } }
 function closeDialogs() { $$('dialog[open]').forEach(d => d.close ? d.close() : d.removeAttribute('open')); }
 function bindGlobal() {
@@ -2657,6 +2695,7 @@ function bindGlobal() {
     const qv = T.closest('[data-qv]'); if (qv) { e.preventDefault(); openQV(qv.dataset.qv); return; }
     const qkt = T.closest('[data-qkt]'); if (qkt) { qvState.kt = qkt.dataset.qkt; renderQV(); return; }
     const sh = T.closest('[data-share]'); if (sh) { e.preventDefault(); shareProduct(sh.dataset.share); return; }
+    if (T.closest('[data-apk]')) { e.preventDefault(); $('#drawer').classList.remove('open'); openApk(); return; }
     if (T.closest('[data-recent-clear]')) { LS.set('mj_recent', []); renderRecent(); return; }
     const tab = T.closest('#tabbar a.on'); if (tab && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
     const cp = T.closest('[data-copy],[data-copy-amt]');
@@ -2761,6 +2800,7 @@ renderRecent(); openWanted();
 addEventListener('offline', () => toast(t('offline'), true));
 addEventListener('online', () => toast(t('online')));
 initApp();
+initApk();
 liveTick();
 setInterval(liveTick, CONFIG.liveEverySec * 1000);
 setInterval(updateAgo, 1000);

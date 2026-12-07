@@ -87,6 +87,20 @@ Hosted on Vercel from this repo: every push to `main` redeploys automatically.
 - Page changes use cross-document View Transitions + speculation-rules prefetch; fonts load non-blocking; Firebase loads on idle
   for home/shop/about/contact/calc. Admin redraws only the visible tab once per frame (`refresh()`, `shown()`), orders page in 40s.
 
+## Android app (`android/`, see ANDROID-APP.md)
+- Trusted Web Activity (androidbrowserhelper 2.8.0, AGP 8.9.1, Gradle 8.11.1 wrapper, compile/target 36, minSdk 21), package
+  `com.maajewellers.app`, launch `/index.html?source=twa`, verified app links for the whole host, 4 static shortcuts, WebView fallback.
+  Icons/splash are rendered from `assets/logo.svg` (coin badge on #17110A); store icon `android/store/icon-512.png`.
+- Built only by GitHub Actions (`.github/workflows/android-app.yml`; this sandbox has no Android SDK and its proxy blocks
+  Actions secrets). Signing key = `android/keystore.enc` (AES-256 + PBKDF2 600k, encrypted with the owner's secret
+  `ANDROID_KEY_PASS`, alias `maa`); `android/ci/key.sh` creates it on the first signed run and writes `.well-known/assetlinks.json`
+  (+ `android/extra-fingerprints.txt`, e.g. Play App Signing). Never edit assetlinks.json by hand; never commit a plain keystore.
+  No secret → debug preview build + emulator screenshots on the `app-preview` pre-release. Signed → release `app-v1.0.<run>` with
+  `maa-jewellers.apk` + `.aab` (+ emulator screenshots), marked latest; `/app.apk` (vercel.json redirect) → latest APK.
+- Site side: `IN_APP` (sessionStorage `mj_twa`, from `?source=twa` or `android-app://` referrer) adds `html.in-app`; `initApk()`
+  shows `.app-get` links (footer + drawer, Android only, not standalone/in-app) once assetlinks.json names the package
+  (`html.apk-ok`), `openApk()` dialog with 3 steps. sw.js never handles `/.well-known/` or `*.apk`.
+
 ## Common updates
 - New BAJUS rate: owner publishes it in admin.html (no push). Fallback: edit `rates.json` and `BUILTIN`.
 - Every new UI string needs both `bn` and `en` keys (I18N in app.js; admin strings in `A` in admin.js).

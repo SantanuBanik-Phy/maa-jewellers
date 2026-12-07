@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The build number comes from GitHub Actions (run number), so every release can update the installed app.
+def buildNo = (System.getenv('VERSION_CODE') ?: '1') as int
+def keystore = System.getenv('KEYSTORE_FILE')
+
+android {
+    namespace 'com.maajewellers.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.maajewellers.app'
+        minSdk 21
+        targetSdk 36
+        versionCode buildNo
+        versionName "1.0.${buildNo}"
+    }
+
+    signingConfigs {
+        release {
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'maa'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (keystore) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

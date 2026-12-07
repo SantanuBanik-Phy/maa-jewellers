@@ -1,0 +1,5 @@
+// Maa Jewellers Android app: a Trusted Web Activity that opens https://maa-jewellers-shop.vercel.app
+// full screen in Chrome (Google sign-in, payments and the offline cache all keep working).
+plugins {
+    id 'com.android.application' version '8.9.1' apply false
+}

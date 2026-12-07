@@ -1394,3 +1394,18 @@ html.lite::view-transition-new(root){animation:vtIn .3s cubic-bezier(.2,.7,.2,1)
 .inst-btns{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:760px){.inst-card{bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media print{.inst-card,.recent-row{display:none!important}}
+
+/* Android app download (footer + menu link, dialog) — only on Android once the app is published, never inside the app */
+.app-get{display:none!important}
+html.apk-ok:not(.in-app) .app-get{display:inline-flex!important;align-items:center;gap:8px;margin-top:12px;padding:8px 15px;border:1px solid var(--line);border-radius:999px;color:var(--hi);font-size:14px;font-weight:600;width:max-content}
+.app-get svg{width:17px;height:17px;flex:none}
+.apk-head{display:flex;gap:16px;align-items:center;padding-right:40px}
+.apk-head img{border-radius:16px;flex:none;box-shadow:0 8px 22px rgba(30,18,4,.35)}
+.apk-head h3{font-size:21px;line-height:1.25}
+.apk-head p{margin:6px 0 0}
+.apk-steps{margin:20px 0 22px;padding:0;list-style:none;counter-reset:st;display:grid;gap:12px}
+.apk-steps li{counter-increment:st;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;font-size:14.5px;line-height:1.55}
+.apk-steps li::before{content:counter(st);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--hi);color:var(--hi);font-weight:700;font-size:14px}
+html[lang="bn"] .apk-steps li::before{content:counter(st, bengali)}
+.apk-go{width:100%;justify-content:center}
+.apk-note{margin:12px 0 0!important;font-size:12.5px!important;text-align:center}

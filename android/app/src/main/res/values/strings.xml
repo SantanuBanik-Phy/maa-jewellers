@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">মা জুয়েলার্স</string>
+    <string name="launcherName">মা জুয়েলার্স</string>
+    <string name="hostName" translatable="false">maa-jewellers-shop.vercel.app</string>
+    <string name="launchUrl" translatable="false">https://maa-jewellers-shop.vercel.app/index.html?source=twa</string>
+    <string name="webManifestUrl" translatable="false">https://maa-jewellers-shop.vercel.app/manifest.webmanifest</string>
+    <string name="providerAuthority" translatable="false">com.maajewellers.app.fileprovider</string>
+
+    <string name="sc_shop">শপ</string>
+    <string name="sc_shop_long">গহনার শপ</string>
+    <string name="sc_rates">আজকের দর</string>
+    <string name="sc_rates_long">আজকের স্বর্ণের দর</string>
+    <string name="sc_calc">দাম হিসাব</string>
+    <string name="sc_calc_long">গহনার দাম হিসাব</string>
+    <string name="sc_track">আমার অর্ডার</string>
+    <string name="sc_track_long">অর্ডার ট্র্যাক করুন</string>
+
+    <string name="assetStatements" translatable="false">
+        [{
+            \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+            \"target\": {\"namespace\": \"web\", \"site\": \"https://maa-jewellers-shop.vercel.app\"}
+        }]
+    </string>
+</resources>
