@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.maajewellers.app",
+      "sha256_cert_fingerprints": [
+        "94:FC:F3:B8:71:FB:98:3A:92:9F:EA:38:C9:EB:AD:3D:A5:EE:10:27:F5:58:38:14:E3:13:F0:9D:40:CA:8A:ED"
+      ]
+    }
+  }
+]
