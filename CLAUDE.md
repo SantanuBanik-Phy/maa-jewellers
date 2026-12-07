@@ -88,7 +88,7 @@ Hosted on Vercel from this repo: every push to `main` redeploys automatically.
   for home/shop/about/contact/calc. Admin redraws only the visible tab once per frame (`refresh()`, `shown()`), orders page in 40s.
 
 ## Android app (`android/`, see ANDROID-APP.md)
-- Trusted Web Activity (androidbrowserhelper 2.8.0, AGP 8.9.1, Gradle 8.11.1 wrapper, compile/target 36, minSdk 21), package
+- Trusted Web Activity (androidbrowserhelper 2.8.0, AGP 8.9.1, Gradle 8.11.1 wrapper, compile/target 36, minSdk 24), package
   `com.maajewellers.app`, launch `/index.html?source=twa`, verified app links for the whole host, 4 static shortcuts, WebView fallback.
   Icons/splash are rendered from `assets/logo.svg` (coin badge on #17110A); store icon `android/store/icon-512.png`.
 - Built only by GitHub Actions (`.github/workflows/android-app.yml`; this sandbox has no Android SDK and its proxy blocks
