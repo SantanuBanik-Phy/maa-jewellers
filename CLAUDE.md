@@ -87,6 +87,20 @@ Hosted on Vercel from this repo: every push to `main` redeploys automatically.
 - Page changes use cross-document View Transitions + speculation-rules prefetch; fonts load non-blocking; Firebase loads on idle
   for home/shop/about/contact/calc. Admin redraws only the visible tab once per frame (`refresh()`, `shown()`), orders page in 40s.
 
+- v10 feel: progress line + `.navload` page-loading bar (html.navigating from `go()`) live outside the masthead (fixed);
+  `initSmartChrome()` hides the masthead (`html.hdr-hide`, ≤1024px wide or ≤560px tall) and the WhatsApp button (`fab-hide`)
+  while scrolling down, sets `--mh`; landscape phones get a slim header (`max-height:520px`); shop tools are sticky on phones
+  (top = `--mh`, no animated top — it caused layout spikes). Dialogs open/close through `openDlg()`/`closeDlg()`: bottom sheets
+  ≤760px with `.sheet-grip` drag-to-close, Esc/back gesture (`cancel`) and tap-outside close, sticky quick-view buttons.
+  Tab-bar moves store `mj_vt` (fwd/back) → the head script of every page sets `html[data-vt]` → sideways slide on phones
+  (pageswap marks history-back as `back`). Live prices show `.skel` shimmer until the first fetch (`liveTried`).
+  Pull-to-refresh (`initPull`) only in the app / standalone. Hero gold button light sweep (`ctaShine`).
+- Auto-update: `initAutoUpdate()` HEADs the page + app.js + style.css (ETag/Last-Modified) 6 s after load, on return after
+  >20 s hidden, every 5 min and on `online`; a change reloads quietly on simple pages when you come back (`UPD_SAFE`), else
+  shows `#updPill`; toast `upd_done` after. Admin gets the pill only. Localhost skips it unless LS `mj_upd`.
+  App shell: launch URL carries `av=<versionCode>` (LS `mj_av`, missing = 6); in the app `initAppUpdate()` reads
+  `api.github.com/.../releases/latest` (`app-v1.0.N`) every 12 h and opens `openApk(true)` (update text, “পরে” snoozes 3 days).
+
 ## Android app (`android/`, see ANDROID-APP.md)
 - Trusted Web Activity (androidbrowserhelper 2.8.0, AGP 8.9.1, Gradle 8.11.1 wrapper, compile/target 36, minSdk 24), package
   `com.maajewellers.app`, launch `/index.html?source=twa`, verified app links for the whole host, 4 static shortcuts, WebView fallback.

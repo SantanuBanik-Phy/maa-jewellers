@@ -1409,3 +1409,119 @@ html.apk-ok:not(.in-app) .app-get{display:inline-flex!important;align-items:cent
 html[lang="bn"] .apk-steps li::before{content:counter(st, bengali)}
 .apk-go{width:100%;justify-content:center}
 .apk-note{margin:12px 0 0!important;font-size:12.5px!important;text-align:center}
+
+/* ===================== v10: smart header, app-like sheets, tab slides, loading bar, live update ===================== */
+/* reading progress + page-loading bar stay at the very top while the header slides away */
+.progress{position:fixed;z-index:70}
+.navload{position:fixed;left:0;top:0;z-index:71;height:3px;width:100%;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);opacity:0;
+  background:linear-gradient(90deg,#8a6a14,#f6e27a 55%,#fff3c4 80%,#c9a227);box-shadow:0 0 14px rgba(246,226,122,.75)}
+html.navigating .navload{opacity:1;animation:navload 7s cubic-bezier(.08,.75,.2,1) forwards}
+@keyframes navload{0%{transform:scaleX(0)}8%{transform:scaleX(.32)}100%{transform:scaleX(.94)}}
+
+/* header hides while you scroll down, returns the moment you scroll up (phones, tablets, landscape) */
+.masthead{transition:translate .42s cubic-bezier(.2,.7,.2,1)}
+html.hdr-hide .masthead{translate:0 calc(-100% - 8px)}
+.wa-fab{transition:translate .45s cubic-bezier(.2,.7,.2,1),opacity .3s}
+html.fab-hide .wa-fab{translate:calc(-100% - 30px) 0;opacity:0;pointer-events:none}
+@media (max-width:760px){html.fab-hide .wa-fab{translate:calc(100% + 30px) 0}}
+
+/* landscape phones: a slimmer header leaves room for the page */
+@media (max-height:520px) and (orientation:landscape){
+  .ticker{height:30px;font-size:12px}
+  .tk-live{padding:0 12px}
+  .navwrap{padding-top:5px}
+  .nav-pill{padding-top:3px;padding-bottom:3px}
+  .lockup svg{width:34px;height:34px}
+  .lockup .w1{font-size:15px}
+  .tbtn{min-width:38px;height:38px}
+  .page-hero{padding:30px 0 8px}
+  .page-hero h1{font-size:clamp(34px,6vw,54px);margin:10px 0 6px}
+  .hero{padding-top:26px}
+  .hero h1{font-size:clamp(44px,8vw,80px)}
+  .wa-fab .c{width:48px;height:48px}
+  #fab{bottom:12px}
+}
+
+/* shop: search, sort and categories stay at hand while you scroll the jewellery (phones) */
+@media (max-width:760px){
+  .shop-tools{position:sticky;top:calc(var(--mh,100px) + 6px);z-index:30;gap:8px;padding:10px;margin-bottom:18px}
+  html.hdr-hide .shop-tools{top:8px}
+  .shop-tools .in{flex:1 1 0;min-width:0}
+  .shop-tools .sort{flex:0 0 128px}
+  .cats .cat{min-height:36px;padding:0 13px;font-size:13.5px}
+}
+
+/* pop-ups become bottom sheets on phones: slide up, drag the handle down, swipe back or tap outside to close */
+.sheet-grip{display:none}
+@media (max-width:760px){
+  dialog.dlg,dialog.dlg.wide{width:100%;max-width:none;max-height:92dvh;margin:auto 0 0;overflow:hidden}
+  dialog.dlg[open]{display:flex;flex-direction:column;animation:sheetUp .46s cubic-bezier(.2,.85,.25,1)}
+  dialog.dlg[open] .dlg-in{animation:none}
+  dialog.dlg .dlg-in{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;
+    padding:34px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.35)}
+  .sheet-grip{display:grid;place-items:center;position:absolute;z-index:6;top:0;left:50%;translate:-50% 0;width:56%;height:30px;touch-action:none;cursor:grab}
+  .sheet-grip i{width:44px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+  dialog.dlg .dlg-x{top:12px;right:12px}
+  /* quick view: price and buttons stay in reach at the bottom of the sheet */
+  .qv-grid{gap:16px}
+  .qv-grid .stack{position:sticky;z-index:4;bottom:calc(-22px - env(safe-area-inset-bottom));flex-direction:row;flex-wrap:nowrap;gap:8px;
+    margin:0 -18px calc(-22px - env(safe-area-inset-bottom));padding:12px 18px calc(14px + env(safe-area-inset-bottom));
+    background:linear-gradient(var(--dlg),var(--dlg)),var(--bg);border-top:1px solid var(--line)}
+  .qv-grid .stack .btn{min-height:50px;padding:0 16px}
+  .qv-grid .stack [data-add]{flex:1 1 auto}
+  .qv-grid .stack .btn-wa,.qv-grid .stack [data-share]{flex:0 0 52px;padding:0}
+  .qv-grid .stack .btn-wa span,.qv-grid .stack [data-share] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .qv-total{margin:10px 0 4px}
+}
+@keyframes sheetUp{from{translate:0 100%}to{translate:0 0}}
+
+/* phones: moving between the bottom tabs slides the page sideways like an app (header and tab bar stay put) */
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+  html[data-vt][data-vt]::view-transition{background:var(--bg)}
+  html[data-vt][data-vt]::view-transition-old(root),html[data-vt][data-vt]::view-transition-new(root){
+    -webkit-mask:none;mask:none;animation-duration:.42s;animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both}
+  html[data-vt="fwd"][data-vt]::view-transition-old(root){animation-name:vtLeftOut}
+  html[data-vt="fwd"][data-vt]::view-transition-new(root){animation-name:vtRightIn}
+  html[data-vt="back"][data-vt]::view-transition-old(root){animation-name:vtRightOut}
+  html[data-vt="back"][data-vt]::view-transition-new(root){animation-name:vtLeftIn}
+}
+@keyframes vtRightIn{from{transform:translateX(38%);opacity:0}}
+@keyframes vtLeftOut{to{transform:translateX(-20%);opacity:0}}
+@keyframes vtLeftIn{from{transform:translateX(-38%);opacity:0}}
+@keyframes vtRightOut{to{transform:translateX(20%);opacity:0}}
+
+/* live prices: a soft gold shimmer while they load */
+.skel{display:inline-block;width:64px;height:.85em;border-radius:6px;vertical-align:-1px;
+  background:linear-gradient(90deg,rgba(246,226,122,.08) 20%,rgba(246,226,122,.32) 50%,rgba(246,226,122,.08) 80%);background-size:220% 100%;animation:skel 1.3s linear infinite}
+@keyframes skel{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+
+/* "new update" pill (open pages notice a new version of the site) */
+.upd-pill{position:fixed;z-index:80;left:50%;top:calc(var(--mh,92px) + 12px);display:flex;align-items:center;gap:10px;padding:7px 7px 7px 16px;border-radius:999px;
+  translate:-50% -18px;opacity:0;transition:translate .55s cubic-bezier(.2,1.3,.4,1),opacity .3s,top .42s;box-shadow:0 16px 40px rgba(30,18,4,.32);max-width:calc(100% - 24px)}
+.upd-pill.show{translate:-50% 0;opacity:1}
+.upd-pill .spk{color:var(--hi);font-size:15px;animation:blink 1.6s infinite}
+.upd-pill b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upd-pill .btn.sm{min-height:38px;padding:0 16px}
+.upd-pill .tbtn{min-width:36px;height:36px;padding:0}
+.upd-pill .tbtn svg{width:16px;height:16px}
+html.hdr-hide .upd-pill,body[data-page="admin"] .upd-pill{top:14px}
+@media print{.upd-pill,.navload,.sheet-grip{display:none!important}}
+
+/* pull to refresh (Android app / home-screen app) */
+html.ptr{overscroll-behavior-y:none}
+.ptr-ind{position:fixed;z-index:75;left:50%;top:calc(var(--mh,92px) - 6px);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;translate:-50% 0;opacity:0;pointer-events:none;
+  background:var(--bg);border:1px solid rgba(246,226,122,.35);box-shadow:0 10px 26px rgba(0,0,0,.35);transition:translate .3s cubic-bezier(.2,.7,.2,1),opacity .25s}
+.ptr-ind svg{grid-area:1/1}
+.ptr-ind .r{width:42px;height:42px;rotate:var(--rot,0deg)}
+.ptr-ind .c{width:20px;height:20px;transition:scale .25s cubic-bezier(.2,1.6,.4,1)}
+.ptr-ind.ready{border-color:var(--hi);box-shadow:0 0 0 5px rgba(246,226,122,.16),0 10px 26px rgba(0,0,0,.35)}
+.ptr-ind.ready .c{scale:1.2}
+.ptr-ind.spin .r{animation:ptrSpin .7s linear infinite}
+@keyframes ptrSpin{from{rotate:0deg}to{rotate:360deg}}
+
+/* the hero's main button catches the light now and then */
+@media (prefers-reduced-motion:no-preference){
+  .hero-cta .btn-gold::after{animation:ctaShine 5.5s 2.2s cubic-bezier(.4,0,.2,1) infinite}
+}
+@keyframes ctaShine{0%{translate:0 0}22%,100%{translate:480% 0}}

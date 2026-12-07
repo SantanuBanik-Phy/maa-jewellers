@@ -3,7 +3,6 @@
     <string name="appName">মা জুয়েলার্স</string>
     <string name="launcherName">মা জুয়েলার্স</string>
     <string name="hostName" translatable="false">maa-jewellers-shop.vercel.app</string>
-    <string name="launchUrl" translatable="false">https://maa-jewellers-shop.vercel.app/index.html?source=twa</string>
     <string name="webManifestUrl" translatable="false">https://maa-jewellers-shop.vercel.app/manifest.webmanifest</string>
     <string name="providerAuthority" translatable="false">com.maajewellers.app.fileprovider</string>
 

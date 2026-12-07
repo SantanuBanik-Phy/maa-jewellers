@@ -277,6 +277,8 @@ bn: {
   share: 'শেয়ার', share_done: 'লিংক কপি হয়েছে — যে কাউকে পাঠান', recent: 'সম্প্রতি দেখেছেন', recent_clear: 'মুছুন',
   chg_up: '{m} বেশি · আগের দর {d}', chg_down: '{m} কম · আগের দর {d}', chg_same: 'আগের দরের মতোই',
   offline: 'ইন্টারনেট নেই — শেষ দেখা পাতা ও দাম দেখানো হচ্ছে', online: 'আবার অনলাইনে ✓',
+  upd_t: 'নতুন আপডেট এসেছে', upd_btn: 'দেখে নিন', upd_done: 'সর্বশেষ সংস্করণ চালু হয়েছে',
+  apk_upd_t: 'অ্যাপের নতুন সংস্করণ এসেছে', apk_upd_p: 'আপডেট করে নিন — একই নিয়মে ইনস্টল করলে আগের অ্যাপের উপরেই বসে যাবে, কিছু হারাবে না।', apk_upd_btn: 'অ্যাপ আপডেট করুন', apk_later: 'পরে',
   apk_link: 'Android অ্যাপ', apk_t: 'মা জুয়েলার্স Android অ্যাপ', apk_p: 'দর, শপ, অর্ডার আর পেমেন্ট — সব এক ট্যাপে, ফোনের হোম স্ক্রিন থেকে।',
   apk_s1: 'নিচের বোতামে চাপ দিন — অ্যাপের ফাইলটি ডাউনলোড হবে।', apk_s2: 'ডাউনলোড শেষে ফাইলটি খুলুন। ফোন অনুমতি চাইলে “এই উৎস থেকে অনুমতি দিন” চালু করুন।', apk_s3: '“ইনস্টল” চাপুন — হোম স্ক্রিনে মা জুয়েলার্সের আইকন চলে আসবে।',
   apk_btn: 'অ্যাপ ডাউনলোড করুন', apk_note: 'Chrome সতর্ক করলে “তবুও ডাউনলোড করুন” চাপুন — ফাইলটি আমাদের দোকানের নিজের অ্যাপ।', apk_started: 'ডাউনলোড শুরু হয়েছে — শেষ হলে ফাইলটি খুলুন',
@@ -479,6 +481,8 @@ en: {
   share: 'Share', share_done: 'Link copied — send it to anyone', recent: 'Recently viewed', recent_clear: 'Clear',
   chg_up: '{m} up · last rate {d}', chg_down: '{m} down · last rate {d}', chg_same: 'Same as the last rate',
   offline: 'No internet — showing the pages and prices you saw last', online: 'Back online ✓',
+  upd_t: 'A new update is here', upd_btn: 'See it', upd_done: 'You are on the latest version',
+  apk_upd_t: 'A new version of the app is here', apk_upd_p: 'Update it — installing the same way puts it over the old app, nothing is lost.', apk_upd_btn: 'Update the app', apk_later: 'Later',
   apk_link: 'Android app', apk_t: 'Maa Jewellers Android app', apk_p: 'Rates, shop, orders and payments — one tap from your home screen.',
   apk_s1: 'Tap the button below to download the app file.', apk_s2: 'Open the file when it finishes. If your phone asks, turn on “Allow from this source”.', apk_s3: 'Tap Install — the Maa Jewellers icon appears on your home screen.',
   apk_btn: 'Download the app', apk_note: 'If Chrome warns you, tap “Download anyway” — it is our shop’s own app.', apk_started: 'Download started — open the file when it finishes',
@@ -587,6 +591,7 @@ const IN_APP = (() => {
   } catch (e) { return false; }
 })();
 if (IN_APP) document.documentElement.classList.add('in-app');
+{ const m = location.search.match(/[?&]av=(\d+)/); if (m) LS.set('mj_av', +m[1]); }
 let official = Object.assign({ from: 'builtin' }, BUILTIN);
 let override = null;                       // prices are set only by the admin (Firebase)
 const CART_KEY = PAGE === 'admin' ? 'mj_pos_cart' : 'mj_cart', BUYER_KEY = PAGE === 'admin' ? 'mj_pos_buyer' : 'mj_buyer';
@@ -792,8 +797,8 @@ function injectChrome() {
   const sprite = spriteHTML();
   const bg = `<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
     <div class="grain" aria-hidden="true"></div><canvas id="silk" aria-hidden="true"></canvas><div class="spotlight" id="spot" aria-hidden="true"></div>`;
-  const head = `<header class="masthead" id="masthead">
-    <div class="progress" id="progress"></div>
+  const head = `<div class="progress" id="progress"></div><div class="navload" aria-hidden="true"></div>
+  <header class="masthead" id="masthead">
     <div class="ticker" role="region" id="ticker">
       <div class="tk-live" id="tkLive"><i></i><span id="tkLiveTxt"></span></div>
       <div class="tk-view"><div class="tk-track" id="tkTrack"></div></div>
@@ -913,10 +918,10 @@ let lastFlash = 0;
 function renderTicker(flashDir) {
   const ch = dayChange();
   const items = [
-    tkItem('spot', t('tk_spot'), live.spot ? '$ ' + num(live.spot, 2) + ' /oz' : '—', ch),
-    tkItem('i24', t('tk_24'), intlBhori(24) ? money(intlBhori(24)) : '—'),
-    tkItem('i22', t('tk_22i'), intlBhori(22) ? money(intlBhori(22)) : '—'),
-    tkItem('fx', t('tk_fx'), fx.v ? '৳ ' + num(fx.v, 2) : '—'),
+    tkItem('spot', t('tk_spot'), live.spot ? '$ ' + num(live.spot, 2) + ' /oz' : dash(), ch),
+    tkItem('i24', t('tk_24'), intlBhori(24) ? money(intlBhori(24)) : dash()),
+    tkItem('i22', t('tk_22i'), intlBhori(22) ? money(intlBhori(22)) : dash()),
+    tkItem('fx', t('tk_fx'), fx.v ? '৳ ' + num(fx.v, 2) : dash()),
     ...CARATS.map(k => tkItem('b' + k, t('tk_b') + ' ' + ktLabel(k), money(rateOf(k))))
   ].join('');
   $('#tkTrack').innerHTML = items + items;
@@ -966,9 +971,12 @@ async function loadSpot() {
   live.state = 'off';
   return 0;
 }
+let liveTried = false;
+const dash = () => (liveTried ? '—' : '<i class="skel" aria-hidden="true"></i>');
 async function liveTick() {
   await loadFx(false);
   const dir = await loadSpot();
+  liveTried = true;
   renderTicker(dir);
   renderIntlPanel(dir);
   renderHeroLive(dir);
@@ -1000,11 +1008,11 @@ function renderIntlPanel(flashDir) {
     <div>
       <div class="intl-head"><span class="dot ${live.state === 'ok' ? '' : 'off'}"></span><div><b>${t('intl_title')}</b><small>${t('intl_sub', { n: dg(CONFIG.liveEverySec) })} · <span class="ago-inline">${$('#tkUpd') ? $('#tkUpd').textContent : ''}</span></small></div></div>
       <div class="metrics">
-        <div class="metric"><small>${t('m_spot')}</small><span data-fl>${live.spot ? '$ ' + num(live.spot, 2) : '—'}</span>${ch == null ? '' : `<em class="${ch >= 0 ? 'tk-up' : 'tk-down'}" style="color:${ch >= 0 ? 'var(--ok)' : 'var(--bad)'}">${ch >= 0 ? '▲' : '▼'} ${pct(Math.abs(ch))} ${t('m_day')}</em>`}</div>
-        <div class="metric"><small>${t('m_fx')}</small><span>${fx.v ? '৳ ' + num(fx.v, 2) : '—'}</span></div>
-        <div class="metric"><small>${t('m_24')}</small><span data-fl>${intlBhori(24) ? money(intlBhori(24)) : '—'}</span></div>
-        <div class="metric"><small>${t('m_22')}</small><span data-fl>${i22 ? money(i22) : '—'}</span></div>
-        <div class="metric" style="grid-column:span 2"><small>${t('m_vs')}</small><span>${vs == null ? '—' : (vs >= 0 ? '+' : '−') + pct(Math.abs(vs), 1)}</span></div>
+        <div class="metric"><small>${t('m_spot')}</small><span data-fl>${live.spot ? '$ ' + num(live.spot, 2) : dash()}</span>${ch == null ? '' : `<em class="${ch >= 0 ? 'tk-up' : 'tk-down'}" style="color:${ch >= 0 ? 'var(--ok)' : 'var(--bad)'}">${ch >= 0 ? '▲' : '▼'} ${pct(Math.abs(ch))} ${t('m_day')}</em>`}</div>
+        <div class="metric"><small>${t('m_fx')}</small><span>${fx.v ? '৳ ' + num(fx.v, 2) : dash()}</span></div>
+        <div class="metric"><small>${t('m_24')}</small><span data-fl>${intlBhori(24) ? money(intlBhori(24)) : dash()}</span></div>
+        <div class="metric"><small>${t('m_22')}</small><span data-fl>${i22 ? money(i22) : dash()}</span></div>
+        <div class="metric" style="grid-column:span 2"><small>${t('m_vs')}</small><span>${vs == null ? dash() : (vs >= 0 ? '+' : '−') + pct(Math.abs(vs), 1)}</span></div>
       </div>
     </div>
     <div class="spark">${sparkSVG()}</div>
@@ -1097,7 +1105,7 @@ function renderHeroLive(dir) {
   const ib = $('#ibVal');
   if (ib) {
     const ch = dayChange();
-    ib.innerHTML = live.spot ? `$ ${num(live.spot, 2)} ${ch == null ? '' : `<span style="font-size:13px;color:${ch >= 0 ? 'var(--ok)' : 'var(--bad)'}">${ch >= 0 ? '▲' : '▼'} ${pct(Math.abs(ch))}</span>`}` : '—';
+    ib.innerHTML = live.spot ? `$ ${num(live.spot, 2)} ${ch == null ? '' : `<span style="font-size:13px;color:${ch >= 0 ? 'var(--ok)' : 'var(--bad)'}">${ch >= 0 ? '▲' : '▼'} ${pct(Math.abs(ch))}</span>`}` : dash();
     if (dir) { ib.classList.remove('flash-up', 'flash-down'); void ib.offsetWidth; ib.classList.add(dir > 0 ? 'flash-up' : 'flash-down'); }
   }
 }
@@ -1191,7 +1199,7 @@ function openQV(id) {
   qvState = { id, kt: qvState.id === id && qvState.kt ? qvState.kt : p.kt };
   const rec = LS.get('mj_recent', []).filter(x => x !== id); rec.unshift(id); LS.set('mj_recent', rec.slice(0, 10));
   renderQV(); renderRecent();
-  const d = $('#qvDlg'); d.showModal ? d.showModal() : d.setAttribute('open', '');
+  openDlg($('#qvDlg'));
 }
 function renderQV() {
   const p = prod(qvState.id); if (!p) return;
@@ -2076,6 +2084,7 @@ function burst(from, n = 22) {
   }
 }
 function go(href) {
+  document.documentElement.classList.add('navigating');
   if (reduce || canVT) { location.href = href; return; }
   document.body.classList.add('leaving'); setTimeout(() => { location.href = href; }, 180);
 }
@@ -2675,18 +2684,158 @@ function initApk() {
     }
   }).catch(() => {});
 }
-function openApk() {
+function openApk(upd) {
   if (!$('#apkDlg')) document.body.insertAdjacentHTML('beforeend', '<dialog class="dlg" id="apkDlg" aria-labelledby="apkT"><div class="dlg-in glass" id="apkBody"></div></dialog>');
   $('#apkBody').innerHTML = `<button class="tbtn dlg-x" type="button" data-close-dlg aria-label="${t('close')}">${ICON.x}</button>
-    <div class="apk-head"><img src="assets/icons/icon-192.png" alt="" width="60" height="60"><div><h3 id="apkT">${t('apk_t')}</h3><p>${t('apk_p')}</p></div></div>
+    <div class="apk-head"><img src="assets/icons/icon-192.png" alt="" width="60" height="60"><div><h3 id="apkT">${t(upd === true ? 'apk_upd_t' : 'apk_t')}</h3><p>${t(upd === true ? 'apk_upd_p' : 'apk_p')}</p></div></div>
     <ol class="apk-steps">${['apk_s1', 'apk_s2', 'apk_s3'].map(k => `<li>${t(k)}</li>`).join('')}</ol>
-    <a class="btn btn-gold apk-go" href="app.apk" id="apkGo">${ICON.appDl}<span>${t('apk_btn')}</span></a>
+    <a class="btn btn-gold apk-go" href="app.apk" id="apkGo">${ICON.appDl}<span>${t(upd === true ? 'apk_upd_btn' : 'apk_btn')}</span></a>
+    ${upd === true ? `<button class="btn btn-line apk-go" type="button" id="apkLater" style="margin-top:10px">${t('apk_later')}</button>` : ''}
     <p class="apk-note">${t('apk_note')}</p>`;
-  const d = $('#apkDlg'); d.showModal ? d.showModal() : d.setAttribute('open', '');
+  openDlg($('#apkDlg'));
   $('#apkGo').onclick = () => setTimeout(() => toast(t('apk_started')), 400);
+  if (upd === true) $('#apkLater').onclick = () => { LS.set('mj_appsnooze', Date.now() + 3 * 864e5); closeDlg($('#apkDlg')); };
 }
 function hideInstall() { const c = $('#instCard'); if (c) { c.classList.remove('show'); setTimeout(() => c.remove(), 400); } }
-function closeDialogs() { $$('dialog[open]').forEach(d => d.close ? d.close() : d.removeAttribute('open')); }
+function closeDialogs() { $$('dialog[open]').forEach(closeDlg); }
+const isSheet = () => matchMedia('(max-width:760px)').matches;
+function openDlg(d) {
+  if (!d) return;
+  if (!d._mj) {
+    d._mj = true;
+    d.insertAdjacentHTML('afterbegin', '<div class="sheet-grip" aria-hidden="true"><i></i></div>');
+    d.addEventListener('cancel', e => { e.preventDefault(); closeDlg(d); });   // Esc and the Android back gesture
+    d.addEventListener('click', e => { if (e.target === d) closeDlg(d); });     // tap outside
+    const grip = d.firstElementChild; let y0 = 0, t0 = 0, dy = 0, on = false;
+    grip.addEventListener('pointerdown', e => { if (!isSheet()) return; on = true; y0 = e.clientY; t0 = performance.now(); dy = 0; grip.setPointerCapture(e.pointerId); d.classList.add('dragging'); });
+    grip.addEventListener('pointermove', raf1(e => { if (!on) return; dy = Math.max(0, e.clientY - y0); d.style.translate = `0 ${dy}px`; }));
+    const end = () => {
+      if (!on) return; on = false; d.classList.remove('dragging');
+      const v = dy / Math.max(1, performance.now() - t0);
+      if (dy > 110 || (dy > 36 && v > .55)) closeDlg(d);
+      else if (dy > 0 && d.animate) d.animate([{ translate: `0 ${dy}px` }, { translate: '0 0' }], { duration: 260, easing: 'cubic-bezier(.2,1.3,.4,1)' }).onfinish = () => { d.style.translate = ''; };
+      else d.style.translate = '';
+    };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  }
+  d.style.translate = '';
+  d.showModal ? d.showModal() : d.setAttribute('open', '');
+  root.classList.remove('hdr-hide');
+}
+function closeDlg(d) {
+  if (!d || !d.open || d._closing) return;
+  d._closing = true;
+  const done = () => { d._closing = false; d.style.translate = ''; d.close ? d.close() : d.removeAttribute('open'); };
+  if (reduce || !d.animate) return done();
+  const cur = parseFloat(String(d.style.translate || '0 0').split(' ')[1]) || 0;
+  const a = isSheet() ? d.animate([{ translate: `0 ${cur}px` }, { translate: '0 104%' }], { duration: 240, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })
+    : d.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .96 }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+  try { d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, pseudoElement: '::backdrop', fill: 'forwards' }); } catch (e) { /* */ }
+  a.onfinish = () => { done(); a.cancel(); };
+}
+
+/* Header and WhatsApp button slide away while you scroll down and come back as soon as you scroll up,
+   so phones (and landscape screens) get the whole screen for the shop. */
+const root = document.documentElement;
+function initSmartChrome() {
+  const mh = $('#masthead'); if (!mh) return;
+  const setH = () => root.style.setProperty('--mh', mh.offsetHeight + 'px');
+  setH(); if ('ResizeObserver' in window) new ResizeObserver(setH).observe(mh); else addEventListener('resize', setH);
+  let last = scrollY, idle = 0;
+  const busy = () => $('dialog[open]') || ($('#drawer') && $('#drawer').classList.contains('open')) || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+  const upd = raf1(() => {
+    const y = scrollY, dy = y - last, smart = innerWidth <= 1024 || innerHeight <= 560;
+    if (y < 120 || busy()) { root.classList.remove('hdr-hide', 'fab-hide'); last = y; }
+    else if (dy > 10) { if (smart) root.classList.add('hdr-hide'); root.classList.add('fab-hide'); last = y; }
+    else if (dy < -10) { root.classList.remove('hdr-hide', 'fab-hide'); last = y; }
+    clearTimeout(idle); idle = setTimeout(() => root.classList.remove('fab-hide'), 1500);
+  });
+  addEventListener('scroll', upd, { passive: true });
+  document.addEventListener('focusin', e => { if (mh.contains(e.target)) root.classList.remove('hdr-hide'); });
+  addEventListener('pageshow', () => root.classList.remove('navigating'));
+}
+
+/* In the Android app (and the home-screen app): pull down at the top of a page to refresh it. */
+function initPull() {
+  const app = IN_APP || matchMedia('(display-mode: standalone)').matches;
+  if (!app || fine || reduce) return;
+  root.classList.add('ptr');
+  document.body.insertAdjacentHTML('beforeend', `<div class="ptr-ind" id="ptr" aria-hidden="true"><svg class="r" viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" fill="none" stroke="#e7c34c" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="74 33"/></svg>
+    <svg class="c" viewBox="0 0 24 24" fill="none" stroke="#f6e27a" stroke-width="1.9" stroke-linejoin="round"><path d="M5 16.5 4.2 8.5l4.3 3.6L12 6.5l3.5 5.6 4.3-3.6-.8 8z"/><path d="M5.2 19h13.6"/></svg></div>`);
+  const el = $('#ptr'); let y0 = null, dy = 0;
+  const can = () => scrollY <= 0 && !$('dialog[open]') && !($('#drawer') && $('#drawer').classList.contains('open'));
+  addEventListener('touchstart', e => { y0 = e.touches.length === 1 && can() ? e.touches[0].clientY : null; dy = 0; el.style.transition = 'none'; }, { passive: true });
+  addEventListener('touchmove', raf1(e => {
+    if (y0 == null) return; dy = e.touches[0].clientY - y0;
+    if (dy <= 0 || scrollY > 0) { el.style.opacity = 0; return; }
+    el.style.opacity = Math.min(1, dy / 90); el.style.translate = `-50% ${Math.min(dy * .5, 84)}px`; el.style.setProperty('--rot', (dy * 2.2) + 'deg');
+    el.classList.toggle('ready', dy > 130);
+  }), { passive: true });
+  addEventListener('touchend', () => {
+    if (y0 == null) return; y0 = null; el.style.transition = '';
+    if (dy > 130 && scrollY <= 0) { el.classList.add('spin'); el.style.translate = '-50% 64px'; try { navigator.vibrate && navigator.vibrate(10); } catch (e) { /* */ } setTimeout(() => location.reload(), 380); }
+    else { el.style.opacity = 0; el.style.translate = '-50% 0'; el.classList.remove('ready'); }
+    dy = 0;
+  }, { passive: true });
+}
+
+/* Auto-update: when a new version of the website is published, pages that are already open notice it
+   (checked when you come back to the tab/app and every few minutes). Coming back to a simple page reloads it
+   quietly; anywhere else a small "new update" pill appears instead, so nothing typed is ever lost. */
+const UPD_SAFE = ['home', 'shop', 'about', 'contact', 'calc', 'track'];
+let updBase = null, updAt = 0, updHidden = 0;
+function updUrls() { return PAGE === 'admin' ? ['/admin.html', '/assets/admin.js', '/assets/admin.css', '/assets/app.js'] : [location.pathname, '/assets/app.js', '/assets/style.css']; }
+async function updSig() {
+  const tags = await Promise.all(updUrls().map(u => fetch(u, { method: 'HEAD', cache: 'no-store' })
+    .then(r => (r.ok ? (r.headers.get('etag') || r.headers.get('last-modified') || '') : '')).catch(() => '')));
+  return tags.every(Boolean) ? tags.join('|') : null;
+}
+async function checkUpdate(why) {
+  if (Date.now() - updAt < 45000 || navigator.onLine === false || /^(localhost|127\.)/.test(location.hostname) && !LS.get('mj_upd', false)) return;
+  updAt = Date.now();
+  const sig = await updSig(); if (!sig) return;
+  if (!updBase) { updBase = sig; return; }
+  if (sig === updBase) return;
+  updBase = sig;
+  const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (why === 'back' && UPD_SAFE.includes(PAGE) && !$('dialog[open]') && !typing) {
+    try { sessionStorage.setItem('mj_updated', '1'); } catch (e) { /* */ }
+    location.reload(); return;
+  }
+  showUpdPill();
+}
+function showUpdPill() {
+  if ($('#updPill')) return;
+  document.body.insertAdjacentHTML('beforeend', `<div class="upd-pill glass" id="updPill" role="status"><span class="spk">✦</span><b>${t('upd_t')}</b>
+    <button class="btn btn-gold sm" type="button" id="updGo">${t('upd_btn')}</button><button class="tbtn" type="button" id="updX" aria-label="${t('close')}">${ICON.x}</button></div>`);
+  requestAnimationFrame(() => $('#updPill').classList.add('show'));
+  $('#updGo').onclick = () => { try { sessionStorage.setItem('mj_updated', '1'); } catch (e) { /* */ } location.reload(); };
+  $('#updX').onclick = () => { const p = $('#updPill'); p.classList.remove('show'); setTimeout(() => p.remove(), 400); };
+}
+function initAutoUpdate() {
+  try { if (sessionStorage.getItem('mj_updated')) { sessionStorage.removeItem('mj_updated'); setTimeout(() => toast(t('upd_done')), 900); } } catch (e) { /* */ }
+  setTimeout(() => checkUpdate('first'), 6000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { updHidden = Date.now(); return; }
+    if (updHidden && Date.now() - updHidden > 20000) { updAt = 0; checkUpdate('back'); }
+  });
+  setInterval(() => { if (!document.hidden) checkUpdate('timer'); }, 5 * 60 * 1000);
+  addEventListener('online', () => { updAt = 0; checkUpdate('timer'); });
+}
+/* Inside the Android app: offer the newer app version when one is published (checked twice a day). */
+async function initAppUpdate() {
+  if (!IN_APP) return;
+  const mine = +LS.get('mj_av', 0) || 6;
+  let c = LS.get('mj_appchk', null);
+  if (!c || Date.now() - c.at > 12 * 3600e3) {
+    try {
+      const r = await fetch('https://api.github.com/repos/SantanuBanik-Phy/maa-jewellers/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
+      const j = r.ok ? await r.json() : null, m = j && String(j.tag_name || '').match(/^app-v1\.0\.(\d+)$/);
+      c = { at: Date.now(), v: m ? +m[1] : 0 }; LS.set('mj_appchk', c);
+    } catch (e) { return; }
+  }
+  if (c.v > mine && Date.now() > LS.get('mj_appsnooze', 0)) setTimeout(() => openApk(true), 2500);
+}
 function bindGlobal() {
   document.addEventListener('click', e => {
     const T = e.target;
@@ -2715,6 +2864,10 @@ function bindGlobal() {
       const href = a.getAttribute('href');
       if (/^[\w-]+\.html(#.*)?$/.test(href)) {
         const [file] = href.split('#'); const here = location.pathname.split('/').pop() || 'index.html';
+        if (file !== here && a.closest('#tabbar')) {
+          const from = TABS.findIndex(x => x[0] === TAB_OF[PAGE]), to = TABS.findIndex(x => x[1] === file);
+          if (from >= 0 && to >= 0) try { sessionStorage.setItem('mj_vt', to > from ? 'fwd' : 'back'); if (navigator.vibrate) navigator.vibrate(8); } catch (x) { /* */ }
+        }
         if (file !== here) { e.preventDefault(); $('#drawer').classList.remove('open'); go(href); }
         else $('#drawer').classList.remove('open');
       }
@@ -2770,6 +2923,7 @@ if (PAGE === 'admin') {
     openInvoice(inv) { LS.set('mj_invoice', Object.assign({}, inv, { adminView: true })); window.open('invoice.html', '_blank', 'noopener'); }
   };
   document.dispatchEvent(new CustomEvent('mj:ready'));
+  initAutoUpdate();
   return;
 }
 injectChrome();
@@ -2801,6 +2955,10 @@ addEventListener('offline', () => toast(t('offline'), true));
 addEventListener('online', () => toast(t('online')));
 initApp();
 initApk();
+initAppUpdate();
+initSmartChrome();
+initPull();
+initAutoUpdate();
 liveTick();
 setInterval(liveTick, CONFIG.liveEverySec * 1000);
 setInterval(updateAgo, 1000);

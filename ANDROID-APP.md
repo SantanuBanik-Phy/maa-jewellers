@@ -40,6 +40,9 @@ fingerprint into `/.well-known/assetlinks.json` (this removes the address bar in
 
 ## ৪. নতুন সংস্করণ (new versions)
 
+- অ্যাপের ভেতরে নতুন সংস্করণ এলে নিজে থেকেই “অ্যাপের নতুন সংস্করণ এসেছে” জানায় (দিনে দুবার দেখে)। Inside the app, a newer
+  release is offered automatically (checked twice a day; “পরে” waits 3 days).
+
 - ওয়েবসাইট বদলালে কিছু করতে হবে না।
 - নাম/আইকন/স্প্ল্যাশ বদলালে `android/` এ পরিবর্তন push করলেই নতুন বিল্ড হয় (প্রতিটি বিল্ডের নম্বর বাড়ে, তাই ফোনে আপডেট হিসেবে বসে)।
 

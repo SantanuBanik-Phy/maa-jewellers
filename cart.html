@@ -16,7 +16,7 @@
 (function(){try{var n=navigator,c=n.connection||{},q=location.search,f=localStorage.getItem('mj_fx');
 var lite=/fx=lite/.test(q)||f==='"lite"'||(!/fx=full/.test(q)&&f!=='"full"'&&(matchMedia('(pointer: coarse)').matches||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||c.saveData||/2g/.test(c.effectiveType||'')));
 if(lite)document.documentElement.classList.add('lite');}catch(e){}})();
-(function(){function q(v){if(v){[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})})}}addEventListener('pagereveal',function(e){q(e.viewTransition)});addEventListener('unhandledrejection',function(e){var r=e.reason;if(r&&/Transition was (aborted|skipped)/.test(r.message||''))e.preventDefault()});addEventListener('pageswap',function(e){q(e.viewTransition)});})();
+(function(){var H=document.documentElement,S=null;try{S=sessionStorage}catch(e){}function q(v){if(v){[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})})}}function c(){H.removeAttribute('data-vt')}try{var d=S&&S.getItem('mj_vt');if(d){H.setAttribute('data-vt',d);S.removeItem('mj_vt')}}catch(e){}addEventListener('pagereveal',function(e){var v=e.viewTransition;q(v);if(v&&v.finished)v.finished.then(c,c);else c()});addEventListener('unhandledrejection',function(e){var r=e.reason;if(r&&/Transition was (aborted|skipped)/.test(r.message||''))e.preventDefault()});addEventListener('pageswap',function(e){q(e.viewTransition);try{var a=e.activation;if(S&&a&&a.navigationType==='traverse'&&a.from&&a.entry&&a.entry.index<a.from.index&&!S.getItem('mj_vt'))S.setItem('mj_vt','back')}catch(x){}});})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

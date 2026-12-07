@@ -16,6 +16,8 @@ android {
         targetSdk 36
         versionCode buildNo
         versionName "1.0.${buildNo}"
+        // The site reads av= to offer newer app versions inside the app.
+        resValue "string", "launchUrl", "https://maa-jewellers-shop.vercel.app/index.html?source=twa&av=${buildNo}"
     }
 
     signingConfigs {
