@@ -98,6 +98,8 @@ jobs:
     timeout-minutes: 30
     continue-on-error: true
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           name: app
@@ -114,27 +116,11 @@ jobs:
           api-level: 34
           target: google_apis_playstore
           arch: x86_64
+          profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            mkdir -p shots
-            adb install -r maa-jewellers.apk
-            adb shell input keyevent 3
-            sleep 3
-            adb logcat -c
-            adb shell am start -W -n com.maajewellers.app/.LauncherActivity
-            sleep 6
-            adb exec-out screencap -p > shots/1-open.png
-            sleep 40
-            adb exec-out screencap -p > shots/2-home.png
-            adb shell dumpsys activity activities | grep -E "ResumedActivity" > shots/activity-1.txt || true
-            adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "https://maa-jewellers-shop.vercel.app/shop.html?p=p05" com.maajewellers.app
-            sleep 30
-            adb exec-out screencap -p > shots/3-product-link.png
-            adb shell dumpsys activity activities | grep -E "ResumedActivity" > shots/activity-2.txt || true
-            adb shell pm get-app-links com.maajewellers.app > shots/app-links.txt || true
-            adb logcat -d -b crash > shots/crash.txt || true
-            sh -c 'adb logcat -d -v brief | grep -iE "maajewellers|androidbrowserhelper|TrustedWeb|customtabs|AndroidRuntime|ActivityTaskManager|chromium|cr_" | tail -400 > shots/log.txt' || true
+            bash android/ci/smoke.sh
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -152,7 +138,7 @@ jobs:
             gh release upload "app-v1.0.${{ github.run_number }}" shots/*.png --clobber -R "$R"
           else
             # Preview builds keep their screenshots on a test pre-release (never marked latest)
-            gh release view app-preview -R "$R" >/dev/null 2>&1 || \
-              gh release create app-preview -R "$R" --prerelease --latest=false --title "App preview screenshots" --notes "Test screenshots of the preview build. Not for customers."
+            gh release delete app-preview -R "$R" --yes --cleanup-tag >/dev/null 2>&1 || true
+            gh release create app-preview -R "$R" --prerelease --latest=false --title "App preview screenshots" --notes "Test screenshots of the preview build. Not for customers."
             find shots -type f -size +0 -print0 | xargs -0 gh release upload app-preview --clobber -R "$R"
           fi
