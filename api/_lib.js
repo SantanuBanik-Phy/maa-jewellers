@@ -101,13 +101,103 @@ async function patchDoc(path, data) {
   return true;
 }
 
+/* create only: 'exists' when the document is already there (one review per order) */
+async function createDoc(path, data) {
+  const i = path.lastIndexOf('/'), col = path.slice(0, i), id = path.slice(i + 1);
+  const r = await _fetch(`${docsBase()}/${col}?documentId=${encodeURIComponent(id)}`, { method: 'POST', headers: { authorization: 'Bearer ' + await accessToken(), 'content-type': 'application/json' },
+    body: JSON.stringify({ fields: encFields(data) }) });
+  if (r.status === 409) return 'exists';
+  if (!r.ok) throw new Error('firestore_create_' + r.status);
+  return true;
+}
+async function deleteDoc(path) {
+  const r = await _fetch(`${docsBase()}/${path}`, { method: 'DELETE', headers: { authorization: 'Bearer ' + await accessToken() } });
+  return r.ok || r.status === 404;
+}
+/* every document of a collection, with its id (pages through 300 at a time) */
+async function listAll(collection, max) {
+  const out = []; let tok = '';
+  do {
+    const r = await _fetch(`${docsBase()}/${collection}?pageSize=300${tok ? '&pageToken=' + encodeURIComponent(tok) : ''}`, { headers: { authorization: 'Bearer ' + await accessToken() } });
+    if (!r.ok) break;
+    const j = await r.json();
+    (j.documents || []).forEach(d => out.push(Object.assign({ id: decodeURIComponent(d.name.split('/').pop()) }, decFields(d.fields))));
+    tok = j.nextPageToken || '';
+  } while (tok && out.length < (max || 5000));
+  return out;
+}
+async function arrayContains(collection, field, value) {
+  const r = await _fetch(`${docsBase()}:runQuery`, { method: 'POST', headers: { authorization: 'Bearer ' + await accessToken(), 'content-type': 'application/json' },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: collection }], where: { fieldFilter: { field: { fieldPath: field }, op: 'ARRAY_CONTAINS', value: enc(value) } }, limit: 50 } }) });
+  if (!r.ok) return [];
+  const j = await r.json();
+  return (Array.isArray(j) ? j : []).filter(x => x && x.document).map(x => Object.assign({ id: decodeURIComponent(x.document.name.split('/').pop()) }, decFields(x.document.fields)));
+}
+
+/* ---------- notifications: Firebase Cloud Messaging (HTTP v1) to the phones in push/{token} ---------- */
+const FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
+async function fcmSend(token, data) {
+  const sa = serviceAccount();
+  const r = await _fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, { method: 'POST',
+    headers: { authorization: 'Bearer ' + await accessToken(FCM_SCOPE), 'content-type': 'application/json' },
+    body: JSON.stringify({ message: { token, webpush: { headers: { Urgency: 'high', TTL: '86400' }, data } } }) });
+  if (r.ok) return { ok: true };
+  let j = null; try { j = await r.json(); } catch (e) { /* */ }
+  const err = (j && j.error) || {}, txt = String(err.status || '') + ' ' + String(err.message || '') + ' ' + JSON.stringify(err.details || '');
+  const gone = r.status === 404 || /UNREGISTERED|NOT_FOUND|registration token is not a valid/i.test(txt);
+  return { ok: false, gone, error: String(err.status || err.message || 'HTTP ' + r.status).slice(0, 80) };
+}
+/* sends to every subscriber (10 at a time) and forgets the phones that have uninstalled or turned notifications off */
+async function pushMany(list, build) {
+  let sent = 0, failed = 0, removed = 0; const errors = [];
+  const q = list.slice();
+  await Promise.all(Array.from({ length: Math.min(10, q.length) }, async () => {
+    while (q.length) {
+      const d = q.shift(), lg = d.lang === 'en' ? 'en' : 'bn';
+      const data = Object.fromEntries(Object.entries(build(lg, d)).map(([k, v]) => [k, String(v == null ? '' : v)]));
+      const res = await fcmSend(d.id, data).catch(e => ({ ok: false, error: String((e && e.message) || e).slice(0, 80) }));
+      if (res.ok) sent++;
+      else { failed++; if (errors.length < 3 && !errors.includes(res.error)) errors.push(res.error); if (res.gone) { removed++; await deleteDoc('push/' + encodeURIComponent(d.id)).catch(() => {}); } }
+    }
+  }));
+  return { sent, failed, removed, errors };
+}
+const ST_PUSH = {
+  'Verified': ['পেমেন্ট যাচাই হয়েছে — অর্ডার নিশ্চিত ✓', 'Payment verified — your order is confirmed ✓'],
+  'Advance paid': ['অগ্রিম পাওয়া গেছে — আপনার গহনার কাজ শুরু হলো', 'Advance received — work on your jewellery has started'],
+  'Delivered': ['অর্ডার ডেলিভারি হয়েছে — ধন্যবাদ! একটা রিভিউ দেবেন?', 'Delivered — thank you! Would you leave a review?'],
+  'Rejected': ['পেমেন্ট মেলেনি — দোকানে যোগাযোগ করুন', 'The payment did not match — please contact the shop'],
+  'Amount mismatch': ['পাঠানো টাকার অঙ্ক মেলেনি — দোকানে যোগাযোগ করুন', 'The amount sent did not match — please contact the shop'],
+  'Cash on delivery': ['অর্ডার নিশ্চিত — ডেলিভারির সময় টাকা দেবেন', 'Order confirmed — pay on delivery'],
+  'Cash at shop': ['অর্ডার নিশ্চিত — দোকানে এসে পরিশোধ করবেন', 'Order confirmed — pay at the shop'],
+  'Awaiting payment': ['পেমেন্টের অপেক্ষায়', 'Waiting for payment'], 'Pending': ['যাচাইয়ের অপেক্ষায়', 'Waiting for verification'], 'Not paid': ['পরিশোধ বাকি', 'Not paid yet']
+};
+/* tells the phones that follow this order (customer tapped "get updates") about its new status — never throws */
+async function orderPush(id, status) {
+  try {
+    if (!serviceAccount() || !ST_PUSH[status]) return { sent: 0 };
+    const subs = await arrayContains('push', 'orders', id);
+    if (!subs.length) return { sent: 0 };
+    return await pushMany(subs, (lg) => ({ title: lg === 'en' ? 'Maa Jewellers · order update' : 'মা জুয়েলার্স · অর্ডারের খবর', body: `${id}: ${ST_PUSH[status][lg === 'en' ? 1 : 0]}`,
+      url: '/track.html?id=' + id, tag: id, lang: lg }));
+  } catch (e) { return { sent: 0, error: String(e.message || e) }; }
+}
+
 /* ---------- price check: the order must match the shop's published rates ---------- */
+/* a making-charge offer counts until the end of its last day (Dhaka) plus 2 hours, so a price locked at checkout still passes */
+function offerLive(st, now) {
+  if (!st || !st.offerOn || st.offerMaking === '' || st.offerMaking == null || !isFinite(+st.offerMaking)) return false;
+  const end = /^\d{4}-\d{2}-\d{2}$/.test(st.offerUntil || '') ? Date.parse(st.offerUntil + 'T23:59:59+06:00') : Infinity;
+  return (now || Date.now()) <= end + 2 * 36e5;
+}
 const sameRates = (a, b) => !!(a && b) && CARATS.every(k => Math.round(+a[k] || 0) === Math.round(+b[k] || 0));
 async function verifyOrder(o) {
   const [rates, settings, hist] = await Promise.all([getDoc('public/rates'), getDoc('public/settings'), listDocs('rateHistory', 60)]);
   const st = settings || {};
   const ratesOk = !rates || sameRates(o.rates, rates) || hist.some(h => sameRates(o.rates, h));
-  const making = +o.making || 0, minMaking = st.making != null ? +st.making : 6;
+  const making = +o.making || 0;
+  let minMaking = st.making != null ? +st.making : 6;
+  if (offerLive(st)) minMaking = Math.min(minMaking, +st.offerMaking);   // making-charge offer (admin → সাইট সাজান)
   const fee = st.deliveryFee != null ? +st.deliveryFee : 150;
   const ship = o.delivery && o.delivery.method === 'home' ? fee : 0;
   const goods = (o.items || []).reduce((s, l) => s + (+l.tb || 0) * (+(o.rates || {})[l.carat] || 0) * (1 + making / 100), 0);
@@ -220,6 +310,7 @@ async function matchPayment(id, smsDoc) {
   await patchDoc('orders/' + id, upd);
   if (status !== o.status) await patchDoc('orderStatus/' + id, { status, updatedAt: now });
   if (PAID_ST.includes(status)) await customerMail(Object.assign({ id }, o), status, { kind: 'paid', trx });
+  if (status !== o.status) await orderPush(id, status);
   return { ok: true, status, check };
 }
 /* keep the Google Sheet's "Payments (SMS)" tab filled too (optional) */
@@ -250,7 +341,8 @@ async function diagnose(base) {
         const rj = await rel.json();
         const rs = await _fetch('https://firebaserules.googleapis.com/v1/' + rj.rulesetName, { headers: h });
         const src = rs.ok ? (((await rs.json()).source || {}).files || []).map(f => f.content || '').join('\n') : '';
-        out.rules = !src ? 'unknown' : /smsPay/.test(src) ? 'current' : /'plan'/.test(src) && /Awaiting payment/.test(src) ? 'update_sms' : 'old';
+        out.rules = !src ? 'unknown' : /smsPay/.test(src) && /match \/reviews\//.test(src) && /match \/push\//.test(src) ? 'current' : /smsPay/.test(src) ? 'update_v12'
+          : /'plan'/.test(src) && /Awaiting payment/.test(src) ? 'update_sms' : 'old';
       }
     } catch (e) { out.rules = 'unknown'; }
   }
@@ -306,6 +398,6 @@ async function body(req) {
   return {};
 }
 
-module.exports = { invoiceData, customerMail, ADMIN_EMAIL, ORDER_RE, setFetch, serviceAccount, sslConfigured, sslLive, sslHost, sslId, sslPass, getDoc, listDocs, patchDoc, verifyOrder,
+module.exports = { createDoc, deleteDoc, listAll, arrayContains, fcmSend, pushMany, orderPush, offerLive, invoiceData, customerMail, ADMIN_EMAIL, ORDER_RE, setFetch, serviceAccount, sslConfigured, sslLive, sslHost, sslId, sslPass, getDoc, listDocs, patchDoc, verifyOrder,
   verifyAdminToken, sheetMail, mailPayload, send, redirect, origin, body, enc, dec, sameRates, http: (...a) => _fetch(...a),
   smsSecret, smsConfigured, safeEq, trustedSender, parseSms, matchPayment, sheetSms, diagnose };

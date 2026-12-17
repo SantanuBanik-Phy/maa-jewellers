@@ -3,6 +3,8 @@
 
     <!-- Only used by the WebView fallback on phones without Chrome; the normal app runs inside Chrome. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Notifications from the shop (rate changes, offers, order updates) show as the app's own, with its icon. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <queries>
         <intent>
@@ -84,6 +86,20 @@
         </activity>
 
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
+        <!-- Asks Android 13+ for the notification permission when the website asks for it. -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity" />
+        <!-- Notification delegation: Chrome hands the website's notifications to the app, so they carry the app's name and icon. -->
+        <service
+            android:name="com.google.androidbrowserhelper.trusted.DelegationService"
+            android:enabled="true"
+            android:exported="true">
+            <meta-data android:name="android.support.customtabs.trusted.SMALL_ICON"
+                android:resource="@drawable/ic_notification" />
+            <intent-filter>
+                <action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
 
         <activity
             android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity"

@@ -554,20 +554,27 @@ function toolGift(B) {
    7) VIDEO CALL / SHOP VISIT — pick a time, send it on WhatsApp, keep it in the calendar
    ===================================================================== */
 function toolVisit(B, opt) {
-  const buyer = M.buyer || {}, days = Array.from({ length: 10 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
-  const slots = [10, 11, 12, 13, 15, 16, 17, 18, 19, 20];
+  const H = (M.CONFIG && M.CONFIG.hours) || { open: '10:00', close: '21:00', off: -1 };
+  const buyer = M.buyer || {}, days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); return d; })
+    .filter(d => d.getDay() !== H.off).slice(0, 10);          // the shop's weekly holiday is left out
+  const hm = (v) => { const [a, b] = String(v).split(':').map(Number); return a * 60 + (b || 0); };
+  let slots = []; for (let h = Math.ceil(hm(H.open) / 60); h < Math.floor(hm(H.close) / 60); h++) slots.push(h);   // whole hours while the shop is open
+  if (slots.length > 7) slots = slots.filter(h => h !== 14);   // lunch
+  if (!slots.length) slots = [10, 11, 12, 13, 15, 16, 17, 18, 19, 20];
+  const today0 = new Date(); today0.setHours(12, 0, 0, 0);
+  const dIdx = (i) => Math.round((days[i] - today0) / 864e5), isToday = (i) => dIdx(i) === 0;
   const st = { type: opt.type === 'shop' ? 'shop' : 'video', day: 0, slot: null, name: buyer.name || '', phone: buyer.phone || '', note: opt.note || '' };
   const nowH = new Date().getHours();
   const slotLabel = (h) => {
     if (M.lang === 'bn') return (h < 12 ? 'সকাল ' : h < 15 ? 'দুপুর ' : h < 18 ? 'বিকাল ' : h < 19 ? 'সন্ধ্যা ' : 'রাত ') + dg(h > 12 ? h - 12 : h) + 'টা';
     return (h > 12 ? h - 12 : h) + (h < 12 ? ' am' : ' pm');
   };
-  const dayLabel = (i) => (i === 0 ? s('vs_today') : i === 1 ? s('vs_tomorrow') : DAY[M.lang][days[i].getDay()]) + `<small>${dg(days[i].getDate())}</small>`;
+  const dayLabel = (i) => (dIdx(i) === 0 ? s('vs_today') : dIdx(i) === 1 ? s('vs_tomorrow') : DAY[M.lang][days[i].getDay()]) + `<small>${dg(days[i].getDate())}</small>`;
   const render = () => {
     B.innerHTML = `<div class="tl-lbl">${s('vs_type')}</div>${seg('vt', [['video', s('vs_video')], ['shop', s('vs_shop')]], st.type)}
       ${st.type === 'video' ? `<p class="tl-note vs-info">${s('vs_info')}</p>` : ''}
       <div class="tl-lbl">${s('vs_day')}</div><div class="vs-days">${days.map((d, i) => `<button type="button" class="vs-d" data-day="${i}" aria-pressed="${st.day === i}">${dayLabel(i)}</button>`).join('')}</div>
-      <div class="tl-lbl">${s('vs_time')}</div><div class="vs-slots">${slots.map(h => `<button type="button" class="vs-s" data-slot="${h}" aria-pressed="${st.slot === h}" ${st.day === 0 && h <= nowH ? 'disabled' : ''}>${slotLabel(h)}</button>`).join('')}</div>
+      <div class="tl-lbl">${s('vs_time')}</div><div class="vs-slots">${slots.map(h => `<button type="button" class="vs-s" data-slot="${h}" aria-pressed="${st.slot === h}" ${isToday(st.day) && h <= nowH ? 'disabled' : ''}>${slotLabel(h)}</button>`).join('')}</div>
       <div class="tl-two f"><label class="tl-f"><span>${s('vs_name')}</span><input type="text" id="vsN" value="${esc(st.name)}" autocomplete="name"></label>
       <label class="tl-f"><span>${s('vs_phone')}</span><input type="tel" id="vsP" value="${esc(st.phone)}" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></label></div>
       <label class="tl-f"><span>${s('vs_note')}</span><input type="text" id="vsNote" value="${esc(st.note)}"></label>
@@ -577,7 +584,7 @@ function toolVisit(B, opt) {
   B.addEventListener('input', e => { if (e.target.id === 'vsN') st.name = e.target.value; if (e.target.id === 'vsP') st.phone = fixNum(e.target.value); if (e.target.id === 'vsNote') st.note = e.target.value; });
   B.addEventListener('click', e => {
     const v = e.target.closest('[data-vt]'); if (v) { st.type = v.dataset.vt; render(); return; }
-    const d = e.target.closest('[data-day]'); if (d) { st.day = +d.dataset.day; if (st.day === 0 && st.slot && st.slot <= nowH) st.slot = null; render(); return; }
+    const d = e.target.closest('[data-day]'); if (d) { st.day = +d.dataset.day; if (isToday(st.day) && st.slot && st.slot <= nowH) st.slot = null; render(); return; }
     const sl = e.target.closest('[data-slot]'); if (sl && !sl.disabled) { st.slot = +sl.dataset.slot; render(); return; }
     if (e.target.closest('#vsGo')) {
       if (!st.name.trim() || !/^01[3-9]\d{8}$/.test(st.phone)) { M.toast(s('vs_need'), true); return; }

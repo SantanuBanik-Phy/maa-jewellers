@@ -24,6 +24,7 @@ const A = {
   fix_fb_bad: ['মান অসম্পূর্ণ — .json ফাইলের পুরো লেখা আবার Value-তে পেস্ট করে Redeploy করুন', 'The value is incomplete — paste the whole .json text into Value again, then Redeploy'],
   fix_fb_err: ['Firebase-এ সংযোগ হয়নি — সঠিক প্রজেক্টের কী কিনা দেখুন', 'Could not connect to Firebase — check the key is from this project'],
   fix_rules: ['পুরোনো রুলস চালু আছে — Firebase → Firestore → Rules-এ নতুন firestore.rules পুরোটা পেস্ট করে Publish করুন। এটা না করলে নতুন অর্ডার সেভ হয় না।', 'Old rules are published — paste the new firestore.rules in Firebase → Firestore → Rules and Publish. New orders cannot save until you do.'],
+  fix_rules_v12: ['রিভিউ আর নোটিফিকেশনের জন্য নতুন firestore.rules পুরোটা পেস্ট করে Publish করুন — বাকি সব আগের মতোই চলছে।', 'Paste the new firestore.rules and Publish so reviews and notifications work — everything else keeps working.'],
   fix_rules_unknown: ['যাচাই করা যায়নি — নিশ্চিত হতে নতুন firestore.rules আবার Publish করুন', 'Could not check — publish the new firestore.rules again to be sure'],
   fix_ssl_not: ['SSLCZ_STORE_ID ও SSLCZ_STORE_PASSWORD যোগ করলে চালু হবে', 'Turns on after you add SSLCZ_STORE_ID and SSLCZ_STORE_PASSWORD'],
   fix_ssl_err: ['SSLCommerz Store ID / Password গ্রহণ করেনি — ইমেইল থেকে আবার কপি করুন; টেস্ট স্টোর হলে SSLCZ_LIVE = false', 'SSLCommerz refused the Store ID / Password — copy them again from the email; for a test store SSLCZ_LIVE = false'],
@@ -106,10 +107,51 @@ const A = {
   csv: ['CSV ডাউনলোড', 'Download CSV'], registered: ['রেজিস্টার্ড', 'Registered'], guests: ['অতিথি', 'Guests'],
   c_name: ['নাম', 'Name'], c_contact: ['যোগাযোগ', 'Contact'], c_orders: ['অর্ডার', 'Orders'], c_spent: ['মোট কেনা', 'Spent'], c_last: ['শেষ অর্ডার', 'Last order'],
   c_wish: ['পছন্দ', 'Wishlist'], c_since: ['যোগদান', 'Joined'], no_cust: ['কোনো গ্রাহক নেই', 'No customers yet'], c_search: ['নাম, মোবাইল বা ইমেইল…', 'Name, phone or email…'],
+  site: ['সাইট সাজান', 'Storefront'], reviews: ['রিভিউ', 'Reviews'], set_moved: ['ওয়েবসাইটের নোটিশ, অফার, উৎসব, রঙ আর দোকানের সময় এখন “সাইট সাজান” পাতায়।', 'Website notice, offers, festival, colours and shop hours are now in “Storefront”.'],
+  sf_look: ['রঙ ও মেজাজ', 'Look & mood'], sf_look_p: ['সোনালি বোতাম আর দাম সবসময় সোনালিই থাকবে — শুধু চারপাশের রঙ বদলাবে।', 'Gold buttons and prices always stay gold — only the colours around them change.'],
+  acc_gold: ['ক্লাসিক সোনালি', 'Classic gold'], acc_rose: ['গোলাপি', 'Rose'], acc_emerald: ['পান্না সবুজ', 'Emerald'], acc_royal: ['রাজকীয় মেরুন', 'Royal maroon'], acc_night: ['রাতের নীল', 'Night blue'], acc_pearl: ['মুক্তা', 'Pearl'],
+  sf_fest: ['উৎসবের শুভেচ্ছা', 'Festival greeting'], sf_fest_pick: ['উৎসব', 'Festival'],
+  fest_none: ['কিছু না', 'None'], fest_eid: ['ঈদ', 'Eid'], fest_puja: ['দুর্গাপূজা', 'Durga Puja'], fest_boishakh: ['পহেলা বৈশাখ', 'Pohela Boishakh'], fest_wedding: ['বিয়ের মৌসুম', 'Wedding season'], fest_newyear: ['নতুন বছর', 'New Year'], fest_victory: ['বিজয় দিবস', 'Victory Day'], fest_custom: ['নিজের লেখা', 'Own text'],
+  sf_fest_t_bn: ['শুভেচ্ছা (বাংলা) — ফাঁকা রাখলে নিজে থেকেই লেখা হবে', 'Greeting (Bangla) — empty uses the default'], sf_fest_t_en: ['শুভেচ্ছা (English)', 'Greeting (English)'],
+  sf_fest_s_bn: ['ছোট লাইন (বাংলা)', 'Small line (Bangla)'], sf_fest_s_en: ['ছোট লাইন (English)', 'Small line (English)'],
+  sf_fest_hint: ['হোম পেজে নামের ওপরে দেখাবে, আর গ্রাহক প্রথমবার ঢুকলে হালকা ফুল বা তারা ঝরবে।', 'Shows above the shop name on the home page, with a light shower of petals or stars on the first visit.'],
+  sf_offer: ['মজুরির অফার', 'Making-charge offer'], sf_offer_on: ['অফার চালু', 'Offer is on'], sf_offer_mk: ['অফারে মজুরি (%)', 'Offer making charge (%)'], sf_offer_until: ['শেষ তারিখ (ফাঁকা = বন্ধ না করা পর্যন্ত)', 'Ends on (empty = until you turn it off)'],
+  sf_offer_bn: ['অফারের নাম (বাংলা)', 'Offer name (Bangla)'], sf_offer_en: ['অফারের নাম (English)', 'Offer name (English)'],
+  sf_of_live: ['চলছে', 'Live'], sf_of_off: ['বন্ধ', 'Off'], sf_of_ended: ['শেষ হয়েছে', 'Ended'], sf_of_fix: ['ঠিক করুন', 'Fix this'],
+  sf_of_bad: ['অফারের মজুরি সাধারণ মজুরির ({b}%) চেয়ে কম হতে হবে', 'The offer making charge must be below the normal {b}%'],
+  sf_of_note: ['সাধারণ মজুরি {b}% → অফারে {o}% · {d} পর্যন্ত। শপ, হিসাব আর চেকআউটের সব দাম নিজে থেকেই অফারে দেখাবে।', 'Normal {b}% → offer {o}% · until {d}. Shop, calculator and checkout prices switch automatically.'],
+  sf_of_open: ['বন্ধ না করা', 'you turn it off'],
+  sf_text: ['হোম পেজের লেখা ও নোটিশ', 'Home text & notice bar'], sf_tag_bn: ['নামের নিচের লাইন (বাংলা) — ফাঁকা = আগের লেখা', 'Line under the name (Bangla) — empty = default'], sf_tag_en: ['নামের নিচের লাইন (English)', 'Line under the name (English)'],
+  sf_notice_url: ['নোটিশে চাপলে কোথায় যাবে (ঐচ্ছিক)', 'Where the notice links to (optional)'],
+  sf_home: ['হোম পেজ সাজান', 'Arrange the home page'], sf_home_p: ['টেনে বা ↑ ↓ দিয়ে ক্রম বদলান, চাইলে কোনো অংশ লুকান।', 'Drag or use ↑ ↓ to reorder; switch any part off.'],
+  sec_rates: ['আজকের দর', 'Today’s rates'], sec_featured: ['জনপ্রিয় গহনা', 'Featured jewellery'], sec_collections: ['ধরন অনুযায়ী', 'Shop by category'], sec_services: ['স্মার্ট সেবা', 'Smart services'], sec_custom: ['অর্ডারে তৈরি', 'Made to order'],
+  sec_reviews: ['গ্রাহকদের রিভিউ', 'Customer reviews'], sec_why: ['কেন মা জুয়েলার্স', 'Why us'], sec_how: ['কেনাকাটা কীভাবে', 'How it works'], sec_payment: ['পেমেন্ট', 'Payment'], sec_cta: ['শেষের আহ্বান', 'Closing call'],
+  sf_shown: ['দেখাবে', 'Shown'], sf_hidden: ['লুকানো', 'Hidden'],
+  sf_hours: ['দোকানের সময়', 'Shop hours'], sf_open: ['খোলে', 'Opens'], sf_close: ['বন্ধ হয়', 'Closes'], sf_off: ['সাপ্তাহিক ছুটি', 'Weekly holiday'], sf_no_off: ['কোনো ছুটি নেই', 'No weekly holiday'],
+  sf_hours_bad: ['বন্ধের সময় খোলার সময়ের পরে হতে হবে', 'Closing time must be after opening time'], sf_social: ['সোশ্যাল লিংক', 'Social links'],
+  sf_save: ['সংরক্ষণ — ওয়েবসাইটে চালু', 'Save — go live'], sf_reset: ['বাতিল', 'Discard'], sf_saved: ['সংরক্ষণ হয়েছে — ওয়েবসাইটে এখনই দেখা যাচ্ছে', 'Saved — live on the website now'],
+  sf_unsaved: ['সংরক্ষণ হয়নি', 'Not saved yet'], sf_live: ['✓ ওয়েবসাইটে যা আছে', '✓ Same as the website'],
+  sf_preview: ['লাইভ প্রিভিউ', 'Live preview'], sf_phone: ['ফোন', 'Phone'], sf_desk: ['কম্পিউটার', 'Computer'], sf_show_prev: ['প্রিভিউ দেখুন', 'Show preview'],
+  pu_h: ['🔔 নোটিফিকেশন', '🔔 Notifications'], pu_subs: ['{n} জন চালু করেছেন', '{n} subscribed'], pu_nokey: ['চাবি বসানো হয়নি', 'Key not set'],
+  pu_s1: ['Firebase console → ⚙ Project settings → Cloud Messaging ট্যাব খুলুন', 'Open Firebase console → ⚙ Project settings → Cloud Messaging'],
+  pu_s2: ['নিচে Web Push certificates → Generate key pair চাপুন', 'Under Web Push certificates press Generate key pair'],
+  pu_s3: ['B দিয়ে শুরু হওয়া লম্বা Key pair লেখাটি কপি করে নিচে বসিয়ে সেভ করুন — এটা গোপন নয়', 'Copy the long key starting with B, paste it below and save — it is not a secret'],
+  pu_key: ['Web Push key (পাবলিক)', 'Web Push key (public)'], pu_key_bad: ['এটা ঠিক Key মনে হচ্ছে না — B দিয়ে শুরু পুরো লেখাটি দিন', 'That does not look like the key — paste the whole text starting with B'],
+  pu_send_h: ['সবাইকে বার্তা পাঠান', 'Message everyone'], pu_title: ['শিরোনাম', 'Title'], pu_title_ph: ['যেমন: নতুন বিয়ের কালেকশন এসেছে', 'e.g. New bridal collection is in'], pu_body: ['বার্তা', 'Message'], pu_body_ph: ['যেমন: এই সপ্তাহে মজুরি মাত্র ৩% — দোকানে আসুন', 'e.g. Making only 3% this week'],
+  pu_link: ['চাপলে খুলবে', 'Opens'], pu_l_home: ['হোম', 'Home'], pu_l_shop: ['শপ', 'Shop'], pu_l_rates: ['আজকের দর', 'Today’s rates'], pu_l_srv: ['স্মার্ট সেবা', 'Smart services'], pu_l_contact: ['যোগাযোগ', 'Contact'],
+  pu_send: ['পাঠান', 'Send'], pu_confirm: ['{n} জনের ফোনে নোটিফিকেশন যাবে। পাঠাবেন?', 'This goes to {n} phones. Send?'],
+  pu_done: ['নোটিফিকেশন গেছে: {s} জন · পৌঁছায়নি: {f}', 'Notification sent: {s} · failed: {f}'], pu_fail: ['নোটিফিকেশন পাঠানো যায়নি', 'Could not send the notification'],
+  pu_rate: ['গ্রাহকদের নোটিফিকেশন পাঠান ({n} জন)', 'Notify customers ({n})'],
+  rv_pending: ['অপেক্ষায়', 'Waiting'], rv_approved: ['চালু', 'Live'], rv_hidden: ['লুকানো', 'Hidden'], rv_all: ['সব', 'All'], rv_n: ['{n}টি চালু', '{n} live'],
+  rv_live: ['ওয়েবসাইটে আছে', 'On the website'], rv_hid: ['লুকানো', 'Hidden'], rv_wait: ['অনুমোদনের অপেক্ষায়', 'Waiting for approval'],
+  rv_reply: ['দোকানের উত্তর (ঐচ্ছিক)', 'Shop reply (optional)'], rv_reply_ph: ['যেমন: ধন্যবাদ, আবার আসবেন!', 'e.g. Thank you, see you again!'],
+  rv_do_ok: ['অনুমোদন দিন', 'Approve'], rv_do_hide: ['লুকান', 'Hide'], rv_do_reply: ['উত্তর সেভ', 'Save reply'],
+  rv_okd: ['রিভিউ ওয়েবসাইটে দেখা যাচ্ছে', 'Review is now on the website'], rv_hidden_t: ['রিভিউ লুকানো হয়েছে', 'Review hidden'], rv_del_q: ['রিভিউটি একেবারে মুছে ফেলবেন?', 'Delete this review for good?'], rv_deleted: ['মুছে ফেলা হয়েছে', 'Deleted'],
+  rv_empty: ['এখানে কোনো রিভিউ নেই। অর্ডার “ডেলিভারি” হওয়ার পর গ্রাহক ট্র্যাক পেজ বা নিজের অ্যাকাউন্ট থেকে রিভিউ দিতে পারেন।', 'No reviews here. Customers can review from the tracking page or their account once an order is Delivered.'],
   view_orders: ['অর্ডার দেখুন', 'View orders'], sold: ['বিক্রি', 'sold'], none_yet: ['এখনো ডেটা নেই', 'No data yet'], perm: ['অনুমতি নেই — ইমেইল যাচাই করেছেন?', 'Permission denied — is your email verified?'], none: ['—', '—']
 };
 const a = (k, v) => { let s = (A[k] || [k, k])[MJ.lang === 'en' ? 1 : 0]; if (v) Object.keys(v).forEach(x => { s = s.replace('{' + x + '}', v[x]); }); return s; };
-const VIEWS = [['dash', '◈'], ['orders', '◎'], ['customers', '♛'], ['rates', '৳'], ['products', '❖'], ['pos', '✎'], ['settings', '⚙']];
+const VIEWS = [['dash', '◈'], ['orders', '◎'], ['customers', '♛'], ['rates', '৳'], ['products', '❖'], ['pos', '✎'], ['site', '✦'], ['reviews', '★'], ['settings', '⚙']];
 const STATUSES = ['Pending', 'Awaiting payment', 'Verified', 'Advance paid', 'Cash on delivery', 'Cash at shop', 'Not paid', 'Amount mismatch', 'Delivered', 'Rejected'];
 const fail = (e) => { console.error(e); MJ.toast(/permission/i.test(String(e && (e.code || e.message))) ? a('perm') : a('err') + ' · ' + (e && (e.code || e.message) || ''), true); };
 
@@ -178,7 +220,9 @@ function startApp() {
   if (started) return; started = true;
   fb.onRates(r => { if (r && CARATS.every(k => toNum(r[k]))) { MJ.setRates({ date: r.date, k22: +r.k22, k21: +r.k21, k18: +r.k18, trad: +r.trad, updatedAt: r.updatedAt }); } renderRatesView(); renderDash(); });
   fb.onRateHistory(h => { rateHist = h || []; renderRatesView(); renderOrders(); });
-  fb.onSettings(st => { settings = st || {}; MJ.setSettings(settings); renderSettings(); });
+  fb.onSettings(st => { settings = st || {}; MJ.setSettings(settings); renderSettings(); renderStorefront(); renderPushCard(); renderRatePush(); });
+  if (fb.onAllReviews) fb.onAllReviews(list => { revs = list || []; renderReviewsAdmin(); });
+  pushCountNow();
   fb.onProducts(list => { fsProducts = list || []; if (fsProducts.length) MJ.setCatalog(fsProducts); renderProducts(); renderPosPick(); });
   if (fb.onUsers) fb.onUsers(list => { users = list || []; refresh(); });
   if (fb.onSmsLog) fb.onSmsLog(list => { smsLog = list; renderSms(); });
@@ -199,7 +243,7 @@ function startApp() {
 function renderShell() {
   document.documentElement.lang = MJ.lang;
   $$('[data-a]').forEach(el => { el.textContent = a(el.dataset.a); });
-  $('#sideNav').innerHTML = VIEWS.map(([k, ic]) => `<button type="button" data-go="${k}" class="${view === k ? 'on' : ''}"><i>${ic}</i><span>${a(k)}</span>${k === 'orders' ? `<em id="pendBadge"></em>` : ''}</button>`).join('');
+  $('#sideNav').innerHTML = VIEWS.map(([k, ic]) => `<button type="button" data-go="${k}" class="${view === k ? 'on' : ''}"><i>${ic}</i><span>${a(k)}</span>${k === 'orders' ? `<em id="pendBadge"></em>` : k === 'reviews' ? `<em id="rvBadge"></em>` : ''}</button>`).join('');
   $('#viewTitle').textContent = a(view);
   $('#viewSite').textContent = a('view_site'); $('#logoutBtn').textContent = a('logout');
   $('#langBtn').textContent = MJ.lang === 'en' ? 'বাংলা' : 'English';
@@ -214,6 +258,7 @@ function renderShell() {
   $('#posStatus').innerHTML = ['Delivered', 'Verified', 'Not paid'].map(s => `<option value="${s}">${MJ.t(MJ.ST_KEY[s])}</option>`).join('');
   $$('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
   updBadge(); renderDash(); renderRatesView(); renderOrders(); renderCustomers(); renderProducts(); renderSettings(); renderSms(); renderSetup(); renderPosPick(); MJ.renderPOS(); posMethodUI();
+  sfLoaded = false; renderStorefront(); renderPushCard(); renderRatePush(); renderReviewsAdmin();
 }
 function renderVerifyBanner() {
   const b = $('#verifyBanner');
@@ -225,11 +270,13 @@ function renderVerifyBanner() {
 }
 function setView(v) {
   view = v; $$('.view').forEach(x => { x.hidden = x.dataset.view !== v; });
-  if (dirty.has(v)) { dirty.delete(v); ({ dash: renderDash, orders: renderOrders, customers: renderCustomers, products: renderProducts })[v](); }
+  if (dirty.has(v)) { dirty.delete(v); const R = { dash: renderDash, orders: renderOrders, customers: renderCustomers, products: renderProducts, reviews: renderReviewsAdmin }; if (R[v]) R[v](); }
   $$('#sideNav [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === v));
   $('#viewTitle').textContent = a(v); $('#side').classList.remove('open');
   if (v === 'pos') MJ.renderPOS();
   if (v === 'settings') runSetup();
+  if (v === 'site') { requestAnimationFrame(sfFrame); pushCountNow(); }
+  if (v === 'reviews') renderReviewsAdmin();
   scrollTo({ top: 0 });
 }
 document.addEventListener('click', e => {
@@ -383,7 +430,10 @@ $('#rateForm').addEventListener('submit', async e => {
   // the last 30 published rates (newest first) go out with the public rate, for the trend chart on the home page
   const seen = new Set([r.date]), hist = [{ date: r.date, k22: r.k22, k21: r.k21, k18: r.k18, trad: r.trad }];
   rateHist.forEach(h => { if (h && h.date && !seen.has(h.date) && +h.k22 > 0 && hist.length < 30) { seen.add(h.date); hist.push({ date: h.date, k22: +h.k22, k21: +h.k21, k18: +h.k18, trad: +h.trad }); } });
-  try { await fb.publishRates(r, user && user.email, prev || null, hist); ratesDirty = false; MJ.toast(a('published')); } catch (err) { fail(err); }
+  try {
+    await fb.publishRates(r, user && user.email, prev || null, hist); ratesDirty = false; MJ.toast(a('published'));
+    if (settings.vapid && $('#rPush') && $('#rPush').checked) sendRatePush(r, prev);
+  } catch (err) { fail(err); }
   btn.disabled = false;
 });
 
@@ -397,7 +447,13 @@ function priceCheck(o) {
   const re = (o.items || []).reduce((s, l) => s + (+l.tb || 0) * (+R[l.carat] || 0) * (1 + mk / 100), 0) + ship;
   if (ship && Math.round(ship) !== Math.round(MJ.CONFIG.deliveryFee)) return { ok: false, known, okMath: false, re };
   const okMath = Math.abs(re - (+o.grand || 0)) <= Math.max(3, re * .001);
-  const okMk = mk >= MJ.CONFIG.making - .01;          // a lower making charge than the shop's is suspicious
+  const base = settings.making != null ? +settings.making : MJ.CONFIG.baseMaking;
+  let minMk = base;                                   // a lower making charge than the shop's is suspicious…
+  if (settings.offerMaking !== '' && settings.offerMaking != null && (settings.offerOn || settings.offerUntil)) {   // …unless the order came in while an offer ran
+    const end = /^\d{4}-\d{2}-\d{2}$/.test(settings.offerUntil || '') ? Date.parse(settings.offerUntil + 'T23:59:59+06:00') : Infinity;
+    if ((+o.createdAt || Date.now()) <= end + 2 * 36e5) minMk = Math.min(base, +settings.offerMaking);
+  }
+  const okMk = mk >= minMk - .01;
   return { ok: known && okMath && okMk, known, okMath, re };
 }
 function orderCard(o) {
@@ -457,7 +513,7 @@ $('#orderList').addEventListener('click', async e => {
     if (cashIn) { extra.pay = Object.assign({}, P, { amount: Math.round(+o.grand || 0), due: 0, collectedAt: Date.now() }); Object.assign(pub, { paid: Math.round(+o.grand || 0), due: 0 }); }
     try {
       await fb.setOrderStatus(o.id, S, extra, pub); MJ.toast(a('status_set'));
-      if (((o.customer && o.customer.email) || o.uid) && fb.idToken) fb.idToken().then(tk => fetch('/api/notify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ orderId: o.id, idToken: tk }) }))
+      if (fb.idToken) fb.idToken().then(tk => fetch('/api/notify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ orderId: o.id, idToken: tk }) }))
         .then(r => r && r.json()).then(j => { if (j && j.ok && !j.skipped) MJ.toast(j.mailed === false ? '⚠ ' + a('mail_not_sent') : '✉ ' + a('mailed'), j.mailed === false); }).catch(() => {});
     } catch (err) { fail(err); st.disabled = false; }
     return;
@@ -614,7 +670,7 @@ function renderSetup() {
   else if (c.error) body = `<p class="muted small">${a('ck_net')}</p>`;
   else body = [
     row(a('ck_fb'), c.firebase === 'ok', c.firebase === 'ok' ? '' : c.firebase === 'missing' ? a('fix_fb_missing') : c.firebase === 'bad_json' ? a('fix_fb_bad') : a('fix_fb_err') + ' (' + esc(c.firebase) + ')'),
-    row(a('ck_rules'), c.rules === 'current' ? true : /^unknown/.test(c.rules) ? null : false, c.rules === 'current' ? '' : /^unknown/.test(c.rules) ? a('fix_rules_unknown') : a('fix_rules')),
+    row(a('ck_rules'), c.rules === 'current' ? true : /^unknown/.test(c.rules) ? null : false, c.rules === 'current' ? '' : /^unknown/.test(c.rules) ? a('fix_rules_unknown') : c.rules === 'update_v12' ? a('fix_rules_v12') : a('fix_rules')),
     row(a('ck_ssl'), c.sslcommerz === 'ok' ? true : c.sslcommerz === 'not_set' ? null : false, c.sslcommerz === 'ok' ? a(c.mode === 'live' ? 'ck_live' : 'ck_sandbox') : c.sslcommerz === 'not_set' ? a('fix_ssl_not') : a('fix_ssl_err') + ' — ' + esc(c.sslcommerz.replace(/^error:\s*/, ''))),
     row(a('ck_mail'), c.mail === 'ok' || c.mail === 'set' ? true : c.mail === 'not_set' ? null : false,
       c.mail === 'ok' || c.mail === 'set' ? '' : a({ not_set: 'fix_mail', old_script: 'fix_mail_old', secret_mismatch: 'fix_mail_secret' }[c.mail] || 'fix_mail_net')),
@@ -643,7 +699,7 @@ let setDirty = false;
 function renderSettings() {
   if (!$('#setForm') || setDirty) return;
   const C = MJ.CONFIG;
-  $('#sMaking').value = settings.making != null ? settings.making : C.making;
+  $('#sMaking').value = settings.making != null ? settings.making : C.baseMaking;
   $('#sLock').value = settings.lockMinutes || C.lockMinutes;
   $('#sBkash').value = settings.bkash || C.bkash; $('#sNagad').value = settings.nagad || C.nagad;
   $('#sFee').value = settings.deliveryFee != null ? settings.deliveryFee : C.deliveryFee;
@@ -654,15 +710,208 @@ function renderSettings() {
   $('#sScheme').checked = settings.schemeOn != null ? !!settings.schemeOn : C.schemeOn;
   $('#sSchM').value = settings.schemeMonths || C.schemeMonths;
   $('#sSchB').value = settings.schemeBonus != null ? settings.schemeBonus : C.schemeBonus;
-  $('#sNoticeOn').checked = !!settings.noticeOn; $('#sNoticeBn').value = settings.notice_bn || ''; $('#sNoticeEn').value = settings.notice_en || '';
 }
 $('#setForm').addEventListener('input', () => { setDirty = true; });
 $('#setForm').addEventListener('submit', async e => {
   e.preventDefault();
   const st = { making: +toNum($('#sMaking').value), lockMinutes: Math.round(toNum($('#sLock').value)) || 15, bkash: $('#sBkash').value.trim(), nagad: $('#sNagad').value.trim(),
     deliveryFee: Math.max(0, Math.round(toNum($('#sFee').value))), advancePct: Math.min(100, Math.max(5, Math.round(toNum($('#sAdv').value)) || 30)), codOn: $('#sCod').checked,
-    noticeOn: $('#sNoticeOn').checked, notice_bn: $('#sNoticeBn').value.trim(), notice_en: $('#sNoticeEn').value.trim(),
     exchangePct: Math.min(40, Math.max(0, +toNum($('#sExch').value))), sellPct: Math.min(40, Math.max(0, +toNum($('#sSell').value))),
     schemeOn: $('#sScheme').checked, schemeMonths: Math.min(36, Math.max(3, Math.round(toNum($('#sSchM').value)) || 11)), schemeBonus: Math.min(200, Math.max(0, +toNum($('#sSchB').value))) };
   try { await fb.saveSettings(st); setDirty = false; MJ.toast(a('saved')); } catch (err) { fail(err); }
+});
+
+/* ---------- সাইট সাজান (storefront): look, festival, offer, home sections, hours, links — with a live preview ---------- */
+const ACC = [['gold', '#c9a227', '#14100a'], ['rose', '#d98aa0', '#2a0f18'], ['emerald', '#1f8a5b', '#06150e'], ['royal', '#8a1c2c', '#1c0a0d'], ['night', '#2a3a8a', '#0b0e22'], ['pearl', '#aab3bf', '#1a1b1e']];
+const FEST = ['', 'eid', 'puja', 'boishakh', 'wedding', 'newyear', 'victory', 'custom'];
+const SECS = ['rates', 'featured', 'collections', 'services', 'custom', 'reviews', 'why', 'how', 'payment', 'cta'];
+const SEC_FOCUS = { rates: '#rates', featured: '#featuredSec', collections: '#collections', services: '#services', custom: '#custom', reviews: '#reviews', why: '#why', how: '#how', payment: '#payment', cta: '#ctaSec' };
+const DAYS = [['রবিবার', 'Sunday'], ['সোমবার', 'Monday'], ['মঙ্গলবার', 'Tuesday'], ['বুধবার', 'Wednesday'], ['বৃহস্পতিবার', 'Thursday'], ['শুক্রবার', 'Friday'], ['শনিবার', 'Saturday']];
+let sfDirty = false, sfOrder = SECS.slice(), sfHide = [], sfAcc = 'gold', sfReady = false, sfT = 0, sfLoaded = false, sfPw = 'phone';
+const sfVal = (id) => ($('#' + id) ? $('#' + id).value.trim() : '');
+function sfCollect() {
+  const H = { open: sfVal('sfOpen') || '10:00', close: sfVal('sfClose') || '21:00', off: +($('#sfOff').value) };
+  const soc = {}; [['fb', 'sfFb'], ['ig', 'sfIg'], ['yt', 'sfYt'], ['tt', 'sfTt']].forEach(([k, id]) => { const v = sfVal(id); if (/^https:\/\/\S+$/.test(v)) soc[k] = v; });
+  return {
+    accent: sfAcc, fest: $('#sfFest').value, fest_bn: sfVal('sfFestBn'), fest_en: sfVal('sfFestEn'), fest_sbn: sfVal('sfFestSbn'), fest_sen: sfVal('sfFestSen'),
+    offerOn: $('#sfOfferOn').checked, offerMaking: sfVal('sfOfferMk') === '' ? '' : Math.min(40, Math.max(0, +toNum(sfVal('sfOfferMk')))), offerUntil: sfVal('sfOfferUntil'),
+    offer_bn: sfVal('sfOfferBn'), offer_en: sfVal('sfOfferEn'),
+    heroTag_bn: sfVal('sfTagBn'), heroTag_en: sfVal('sfTagEn'),
+    noticeOn: $('#sNoticeOn').checked, notice_bn: sfVal('sNoticeBn'), notice_en: sfVal('sNoticeEn'), noticeUrl: sfVal('sfNoticeUrl'),
+    home: { order: sfOrder.slice(), hide: sfHide.slice() }, hours: H, social: soc
+  };
+}
+function sfOfferNote() {
+  const base = settings.making != null ? +settings.making : MJ.CONFIG.baseMaking, mk = sfVal('sfOfferMk'), on = $('#sfOfferOn').checked, until = sfVal('sfOfferUntil');
+  const end = /^\d{4}-\d{2}-\d{2}$/.test(until) ? Date.parse(until + 'T23:59:59+06:00') : 0;
+  const tag = $('#sfOfferTag'), note = $('#sfOfferNote');
+  const bad = on && (mk === '' || +toNum(mk) >= base);
+  const state = !on ? 'off' : bad ? 'fix' : end && end < Date.now() ? 'ended' : 'live';
+  tag.className = 'tg ' + (state === 'live' ? 'green' : state === 'off' ? '' : 'warn'); tag.textContent = a('sf_of_' + state);
+  note.textContent = bad ? a('sf_of_bad', { b: dg(base) }) : a('sf_of_note', { b: dg(base), o: mk === '' ? '—' : dg(+toNum(mk)), d: end ? fdate(until) : a('sf_of_open') });
+}
+function sfAccents() {
+  $('#sfAccents').innerHTML = ACC.map(([k, c, bg]) => `<button type="button" class="acc ${sfAcc === k ? 'on' : ''}" data-acc="${k}" aria-pressed="${sfAcc === k}"><i style="--c:${c};--bg:${bg}"></i><span>${a('acc_' + k)}</span></button>`).join('');
+}
+function sfSecs() {
+  $('#sfSecs').innerHTML = sfOrder.map((k, i) => `<li data-sec="${k}" draggable="true" class="${sfHide.includes(k) ? 'off' : ''}"><span class="grip" aria-hidden="true">⋮⋮</span><b>${a('sec_' + k)}</b>
+    <button type="button" class="icon-btn sm" data-mv="-1" ${i ? '' : 'disabled'} aria-label="↑">↑</button><button type="button" class="icon-btn sm" data-mv="1" ${i < sfOrder.length - 1 ? '' : 'disabled'} aria-label="↓">↓</button>
+    <label class="sw tiny"><input type="checkbox" data-show ${sfHide.includes(k) ? '' : 'checked'}><span>${a(sfHide.includes(k) ? 'sf_hidden' : 'sf_shown')}</span></label></li>`).join('');
+}
+function renderStorefront() {
+  if (!$('#sfForm')) return;
+  if (!sfLoaded) {
+    $('#sfFest').innerHTML = FEST.map(f => `<option value="${f}">${a('fest_' + (f || 'none'))}</option>`).join('');
+    $('#sfOff').innerHTML = `<option value="-1">${a('sf_no_off')}</option>` + DAYS.map((d, i) => `<option value="${i}">${d[MJ.lang === 'en' ? 1 : 0]}</option>`).join('');
+  }
+  if (sfDirty) return;
+  const S = settings || {};
+  sfAcc = ['gold', 'rose', 'emerald', 'royal', 'night', 'pearl'].includes(S.accent) ? S.accent : 'gold';
+  $('#sfFest').value = FEST.includes(S.fest) ? S.fest : '';
+  [['sfFestBn', 'fest_bn'], ['sfFestEn', 'fest_en'], ['sfFestSbn', 'fest_sbn'], ['sfFestSen', 'fest_sen'], ['sfOfferUntil', 'offerUntil'], ['sfOfferBn', 'offer_bn'], ['sfOfferEn', 'offer_en'],
+    ['sfTagBn', 'heroTag_bn'], ['sfTagEn', 'heroTag_en'], ['sNoticeBn', 'notice_bn'], ['sNoticeEn', 'notice_en'], ['sfNoticeUrl', 'noticeUrl']].forEach(([id, k]) => { $('#' + id).value = S[k] || ''; });
+  $('#sfOfferMk').value = S.offerMaking != null && S.offerMaking !== '' ? S.offerMaking : '';
+  $('#sfOfferOn').checked = !!S.offerOn; $('#sNoticeOn').checked = !!S.noticeOn;
+  const H = S.hours || {}; $('#sfOpen').value = H.open || '10:00'; $('#sfClose').value = H.close || '21:00'; $('#sfOff').value = H.off != null ? String(H.off) : '-1';
+  const so = S.social || {}; $('#sfFb').value = so.fb || ''; $('#sfIg').value = so.ig || ''; $('#sfYt').value = so.yt || ''; $('#sfTt').value = so.tt || '';
+  const ho = S.home || {}; sfOrder = (Array.isArray(ho.order) ? ho.order.filter(k => SECS.includes(k)) : []).concat(SECS).filter((k, i, x) => x.indexOf(k) === i); sfHide = Array.isArray(ho.hide) ? ho.hide.filter(k => SECS.includes(k)) : [];
+  sfAccents(); sfSecs(); sfOfferNote(); sfState();
+  sfLoaded = true;
+  if (sfReady) sfPush();
+}
+function sfState() { $('#sfState').textContent = sfDirty ? '● ' + a('sf_unsaved') : a('sf_live'); $('#sfState').classList.toggle('dirty', sfDirty); }
+function sfPush(focus) {
+  const f = $('#sfFrame'); if (!f || !f.contentWindow || !sfReady) return;
+  f.contentWindow.postMessage({ type: 'mj-preview', settings: Object.assign({}, settings, sfCollect(), { making: settings.making != null ? settings.making : MJ.CONFIG.baseMaking }), focus: focus || '' }, location.origin);
+}
+function sfChanged(focus) { sfDirty = true; sfState(); sfOfferNote(); clearTimeout(sfT); sfT = setTimeout(() => sfPush(focus), 220); }
+function sfFrame() {
+  const f = $('#sfFrame'); if (!f) return;
+  if (!f.src) f.src = 'index.html?preview=1&fx=lite';
+  const wrap = $('#sfFrameWrap'), W = sfPw === 'phone' ? 390 : 1280, H = sfPw === 'phone' ? 820 : 800;
+  const sc = Math.min(1, (wrap.clientWidth || 360) / W);
+  f.style.width = W + 'px'; f.style.height = H + 'px'; f.style.transform = `scale(${sc})`; wrap.style.height = Math.round(H * sc) + 'px';
+}
+addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'mj-preview-ready') { sfReady = true; sfPush(); } });
+addEventListener('resize', () => { if (view === 'site') sfFrame(); });
+if ($('#sfForm')) {
+  const form = $('#sfForm');
+  form.addEventListener('input', e => { const c = e.target.closest('[data-focus]'); sfChanged(c && c.dataset.focus); });
+  form.addEventListener('change', e => { const c = e.target.closest('[data-focus]'); sfChanged(c && c.dataset.focus); });
+  form.addEventListener('focusin', e => { const c = e.target.closest('[data-focus]'); if (c && sfReady) sfPush(c.dataset.focus); });
+  form.addEventListener('click', e => {
+    const ac = e.target.closest('[data-acc]'); if (ac) { sfAcc = ac.dataset.acc; sfAccents(); sfChanged('.hero'); return; }
+    const li = e.target.closest('#sfSecs li');
+    if (li && e.target.closest('[data-mv]')) {
+      const i = sfOrder.indexOf(li.dataset.sec), j = i + +e.target.closest('[data-mv]').dataset.mv; if (j < 0 || j >= sfOrder.length) return;
+      [sfOrder[i], sfOrder[j]] = [sfOrder[j], sfOrder[i]]; sfSecs(); sfChanged(SEC_FOCUS[li.dataset.sec]);
+      const moved = $(`#sfSecs li[data-sec="${li.dataset.sec}"]`); if (moved && moved.animate) moved.animate([{ background: 'rgba(201,162,39,.25)' }, { background: 'transparent' }], { duration: 700 });
+      return;
+    }
+    if (li && e.target.matches('[data-show]')) { const k = li.dataset.sec; sfHide = e.target.checked ? sfHide.filter(x => x !== k) : sfHide.concat(k); sfSecs(); sfChanged(SEC_FOCUS[k]); return; }
+  });
+  let dragK = null;
+  $('#sfSecs').addEventListener('dragstart', e => { const li = e.target.closest('li'); if (!li) return; dragK = li.dataset.sec; li.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
+  $('#sfSecs').addEventListener('dragover', e => { if (!dragK) return; e.preventDefault(); const li = e.target.closest('li'); if (!li || li.dataset.sec === dragK) return;
+    const r = li.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2, i = sfOrder.indexOf(dragK); sfOrder.splice(i, 1);
+    const j = sfOrder.indexOf(li.dataset.sec) + (after ? 1 : 0); sfOrder.splice(j, 0, dragK); sfSecs(); const d = $(`#sfSecs li[data-sec="${dragK}"]`); if (d) d.classList.add('drag'); });
+  $('#sfSecs').addEventListener('dragend', () => { if (dragK) sfChanged(SEC_FOCUS[dragK]); dragK = null; $$('#sfSecs li').forEach(x => x.classList.remove('drag')); });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const st = sfCollect();
+    if (st.offerOn && (st.offerMaking === '' || +st.offerMaking >= (settings.making != null ? +settings.making : MJ.CONFIG.baseMaking))) { MJ.toast(a('sf_of_bad', { b: dg(settings.making != null ? settings.making : MJ.CONFIG.baseMaking) }), true); return; }
+    if (st.hours.close <= st.hours.open) { MJ.toast(a('sf_hours_bad'), true); return; }
+    const btn = $('#sfForm [type="submit"]'); btn.disabled = true;
+    try { await fb.saveSettings(st); sfDirty = false; sfState(); MJ.toast(a('sf_saved')); } catch (err) { fail(err); }
+    btn.disabled = false;
+  });
+  $('#sfReset').addEventListener('click', () => { sfDirty = false; renderStorefront(); sfPush('.hero'); });
+  $('#sfPrev').addEventListener('click', e => { const pw = e.target.closest('[data-pw]'); if (pw) { sfPw = pw.dataset.pw; $$('#sfPrev [data-pw]').forEach(b => b.classList.toggle('on', b === pw)); $('#sfFrameWrap').className = 'sf-frame ' + sfPw; sfFrame(); } });
+  $('#sfPrevBtn').addEventListener('click', () => { $('#sfPrev').classList.add('open'); document.body.classList.add('sf-lock'); requestAnimationFrame(sfFrame); });
+  $('#sfPrevX').addEventListener('click', () => { $('#sfPrev').classList.remove('open'); document.body.classList.remove('sf-lock'); });
+}
+
+/* ---------- notifications: the Web Push key, who has turned them on, and a message to everyone ---------- */
+let pushN = null, pushBusy = false, pushRes = '';
+const bnNum = (n) => Math.round(n).toLocaleString('en-IN').replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+async function sendPush(payload) {
+  const tok = await fb.idToken();
+  const r = await fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ idToken: tok }, payload)) });
+  return r.json().catch(() => ({ ok: false, error: 'server' }));
+}
+function renderPushCard() {
+  const el = $('#pushCard'); if (!el) return;
+  const key = settings.vapid || '';
+  el.innerHTML = `<div class="card-h"><h3>${a('pu_h')}</h3>${key ? `<span class="tg green">${a('pu_subs', { n: pushN == null ? '…' : dg(pushN) })}</span>` : `<span class="tg warn">${a('pu_nokey')}</span>`}</div>
+    ${key ? '' : `<ol class="pu-steps">${['pu_s1', 'pu_s2', 'pu_s3'].map(k => `<li>${a(k)}</li>`).join('')}</ol>`}
+    <form id="pkForm" class="pk-row" autocomplete="off"><label class="f grow"><span>${a('pu_key')}</span><input id="pkKey" value="${esc(key)}" placeholder="B…" spellcheck="false"></label><button class="a-btn small" type="submit">${a('save')}</button></form>
+    ${key ? `<form id="pnForm" autocomplete="off"><div class="sms-sub">${a('pu_send_h')}</div>
+      <label class="f"><span>${a('pu_title')}</span><input id="pnTitle" maxlength="60" placeholder="${esc(a('pu_title_ph'))}" required></label>
+      <label class="f"><span>${a('pu_body')}</span><input id="pnBody" maxlength="160" placeholder="${esc(a('pu_body_ph'))}" required></label>
+      <label class="f"><span>${a('pu_link')}</span><select id="pnUrl">${[['/', 'pu_l_home'], ['/shop.html', 'pu_l_shop'], ['/index.html#rates', 'pu_l_rates'], ['/services.html', 'pu_l_srv'], ['/contact.html', 'pu_l_contact']].map(([v, k]) => `<option value="${v}">${a(k)}</option>`).join('')}</select></label>
+      <button class="a-btn gold" type="submit" ${pushBusy ? 'disabled' : ''}>${a('pu_send')}</button> <span class="muted small" id="pnRes">${esc(pushRes)}</span></form>` : ''}`;
+  $('#pkForm').onsubmit = async (e) => {
+    e.preventDefault(); const v = $('#pkKey').value.trim();
+    if (v && !/^[A-Za-z0-9_-]{60,120}$/.test(v)) { MJ.toast(a('pu_key_bad'), true); return; }
+    try { await fb.saveSettings({ vapid: v }); MJ.toast(a('saved')); } catch (err) { fail(err); }
+  };
+  const pf = $('#pnForm');
+  if (pf) pf.onsubmit = async (e) => {
+    e.preventDefault(); if (pushBusy) return;
+    const title = $('#pnTitle').value.trim(), body = $('#pnBody').value.trim(); if (!title || !body) return;
+    if (!confirm(a('pu_confirm', { n: pushN == null ? '?' : dg(pushN) }))) return;
+    pushBusy = true; renderPushCard();
+    const r = await sendPush({ title, body, url: $('#pnUrl').value, topic: 'offers' }).catch(() => null);
+    pushBusy = false; pushRes = r && r.ok ? a('pu_done', { s: dg(r.sent || 0), f: dg(r.failed || 0) }) : a('pu_fail') + (r && r.error ? ' · ' + r.error : '');
+    MJ.toast(pushRes, !(r && r.ok)); renderPushCard(); pushCountNow();
+  };
+}
+function pushCountNow() { if (fb.pushCount) fb.pushCount().then(n => { pushN = n; renderPushCard(); renderRatePush(); }); }
+function renderRatePush() {
+  const w = $('#rPushWrap'); if (!w) return;
+  w.hidden = !settings.vapid;
+  const lb = $('#rPushLbl'); if (lb) lb.textContent = a('pu_rate', { n: pushN == null ? '…' : dg(pushN) });
+}
+async function sendRatePush(r, prev) {
+  const ch = prev && +prev.k22 ? r.k22 - +prev.k22 : 0;
+  const arrow = ch > 0 ? '▲' : ch < 0 ? '▼' : '';
+  const r2 = await sendPush({ topic: 'rates', url: '/index.html#rates', tag: 'rates',
+    title_bn: 'আজকের সোনার দর', body_bn: `২২ ক্যারেট ৳ ${bnNum(r.k22)} / ভরি${ch ? ` (${arrow} ৳ ${bnNum(Math.abs(ch))})` : ''} · ২১ ক্যারেট ৳ ${bnNum(r.k21)}`,
+    title_en: 'Today’s gold rate', body_en: `22K ৳${Math.round(r.k22).toLocaleString('en-IN')} per bhori${ch ? ` (${arrow} ৳${Math.abs(ch).toLocaleString('en-IN')})` : ''} · 21K ৳${Math.round(r.k21).toLocaleString('en-IN')}` }).catch(() => null);
+  MJ.toast(r2 && r2.ok ? a('pu_done', { s: dg(r2.sent || 0), f: dg(r2.failed || 0) }) : a('pu_fail'), !(r2 && r2.ok));
+}
+
+/* ---------- reviews: approve, reply, hide or delete ---------- */
+let revs = null, rvFilter = 'pending';
+const rvPending = () => (revs || []).filter(r => !r.approved && !r.hiddenAt).length;
+function renderReviewsAdmin() {
+  const host = $('#rvAdmin'); if (!host) return;
+  const rb = $('#rvBadge'); if (rb) { const n = rvPending(); rb.textContent = n ? dg(n) : ''; }
+  if (!shown('reviews')) return;
+  if (revs === null) { host.innerHTML = skel(3, 'sk-card'); return; }
+  const all = revs.slice().sort((x, y) => (y.at || 0) - (x.at || 0));
+  const groups = { pending: all.filter(r => !r.approved && !r.hiddenAt), approved: all.filter(r => r.approved), hidden: all.filter(r => !r.approved && r.hiddenAt), all };
+  const list = groups[rvFilter] || all;
+  const avg = groups.approved.length ? groups.approved.reduce((s, r) => s + +r.stars, 0) / groups.approved.length : 0;
+  host.innerHTML = `<div class="toolbar"><div class="chips">${['pending', 'approved', 'hidden', 'all'].map(k => `<button type="button" class="chip ${rvFilter === k ? 'on' : ''}" data-rvf="${k}">${a('rv_' + k)}<em>${dg(groups[k].length)}</em></button>`).join('')}</div>
+      ${avg ? `<span class="rv-avg-a">★ ${dg(avg.toFixed(1))} · ${a('rv_n', { n: dg(groups.approved.length) })}</span>` : ''}</div>
+    ${list.length ? `<div class="rv-grid">${list.map(r => `<article class="card rv-a ${r.approved ? 'ok' : ''}" data-rv="${esc(r.id)}">
+      <div class="rv-a-h"><span class="rv-stars">${'★'.repeat(Math.min(5, +r.stars || 0))}<i>${'★'.repeat(5 - Math.min(5, +r.stars || 0))}</i></span><span class="tg ${r.approved ? 'green' : r.hiddenAt ? '' : 'warn'}">${a(r.approved ? 'rv_live' : r.hiddenAt ? 'rv_hid' : 'rv_wait')}</span></div>
+      <p class="rv-a-t">${esc(r.text || '')}</p>
+      <div class="muted small">${esc(r.name || '—')} · <button type="button" class="link-btn mono" data-cust-orders="${esc(r.id)}">${esc(r.id)}</button>${r.at ? ' · ' + fdate(r.at) : ''}</div>
+      <label class="f rv-reply"><span>${a('rv_reply')}</span><input data-reply value="${esc(r.reply || '')}" maxlength="240" placeholder="${esc(a('rv_reply_ph'))}"></label>
+      <div class="rv-a-acts">${r.approved ? `<button type="button" class="a-btn small" data-rva="hide">${a('rv_do_hide')}</button>` : `<button type="button" class="a-btn small gold" data-rva="approve">${a('rv_do_ok')}</button>`}
+        <button type="button" class="a-btn small" data-rva="reply">${a('rv_do_reply')}</button><span class="grow"></span><button type="button" class="a-btn small danger" data-rva="del">${a('delete')}</button></div>
+    </article>`).join('')}</div>` : `<div class="card empty-a"><p class="muted">${a('rv_empty')}</p></div>`}`;
+}
+document.addEventListener('click', async e => {
+  const f = e.target.closest('[data-rvf]'); if (f) { rvFilter = f.dataset.rvf; renderReviewsAdmin(); return; }
+  const b = e.target.closest('[data-rva]'); if (!b) return;
+  const card = b.closest('[data-rv]'), id = card.dataset.rv, act = b.dataset.rva;
+  try {
+    if (act === 'approve') { await fb.setReview(id, { approved: true, hiddenAt: null, reply: $('[data-reply]', card).value.trim() }); MJ.toast(a('rv_okd')); }
+    if (act === 'hide') { await fb.setReview(id, { approved: false, hiddenAt: Date.now() }); MJ.toast(a('rv_hidden_t')); }
+    if (act === 'reply') { await fb.setReview(id, { reply: $('[data-reply]', card).value.trim() }); MJ.toast(a('saved')); }
+    if (act === 'del') { if (!confirm(a('rv_del_q'))) return; await fb.deleteReview(id); MJ.toast(a('rv_deleted')); }
+  } catch (err) { fail(err); }
 });

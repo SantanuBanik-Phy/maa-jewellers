@@ -78,6 +78,25 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Customer reviews. Written only by the server (api/review checks the order was delivered and the phone matches),
+    // shown on the website only after the admin approves them.
+    match /reviews/{id} {
+      allow read: if resource.data.approved == true || isAdmin();
+      allow update, delete: if isAdmin();
+      allow create: if false;
+    }
+
+    // Phones that turned on notifications: the push token is the document id. A phone can add or remove itself;
+    // nobody but the admin can list them (the server sends with the service account).
+    match /push/{token} {
+      allow create, update: if token.size() > 60 && token.size() < 400
+        && request.resource.data.keys().hasOnly(['topics', 'lang', 'orders', 'at', 'ua'])
+        && request.resource.data.topics is list && request.resource.data.topics.size() <= 4
+        && (!('orders' in request.resource.data) || (request.resource.data.orders is list && request.resource.data.orders.size() <= 40));
+      allow delete: if true;
+      allow read: if isAdmin();
+    }
+
     // One document per used TrxID — create-only, so the same TrxID can never be used twice
     match /trx/{trxId} {
       allow get: if true;

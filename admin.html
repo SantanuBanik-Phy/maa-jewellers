@@ -78,6 +78,7 @@
             <p class="muted" data-a="rates_p"></p>
             <label class="f"><span data-a="eff_date"></span><input type="date" id="rDate" required></label>
             <div class="rate-inputs" id="rateInputs"></div>
+            <label class="sw" id="rPushWrap" hidden><input type="checkbox" id="rPush" checked><span id="rPushLbl"></span></label>
             <button class="a-btn gold" type="submit" id="rPublish"></button>
             <p class="muted small" data-a="rates_src"></p>
           </form>
@@ -151,6 +152,46 @@
         </div>
       </section>
 
+      <!-- Storefront (সাইট সাজান) -->
+      <section class="view" data-view="site">
+        <div class="sf">
+          <form class="sf-form" id="sfForm" autocomplete="off">
+            <div class="card sf-card" data-focus=".hero"><div class="card-h"><h3 data-a="sf_look"></h3></div><p class="muted small" data-a="sf_look_p"></p><div class="sf-acc" id="sfAccents"></div></div>
+            <div class="card sf-card" data-focus=".hero"><div class="card-h"><h3 data-a="sf_fest"></h3></div>
+              <label class="f"><span data-a="sf_fest_pick"></span><select id="sfFest"></select></label>
+              <div class="fgrid2"><label class="f"><span data-a="sf_fest_t_bn"></span><input id="sfFestBn" maxlength="80"></label><label class="f"><span data-a="sf_fest_t_en"></span><input id="sfFestEn" maxlength="80"></label>
+                <label class="f"><span data-a="sf_fest_s_bn"></span><input id="sfFestSbn" maxlength="140"></label><label class="f"><span data-a="sf_fest_s_en"></span><input id="sfFestSen" maxlength="140"></label></div>
+              <p class="muted small" data-a="sf_fest_hint"></p></div>
+            <div class="card sf-card" data-focus="#quickSec"><div class="card-h"><h3 data-a="sf_offer"></h3><span class="tg" id="sfOfferTag"></span></div>
+              <label class="sw"><input type="checkbox" id="sfOfferOn"><span data-a="sf_offer_on"></span></label>
+              <div class="fgrid2"><label class="f"><span data-a="sf_offer_mk"></span><input type="number" id="sfOfferMk" step="0.1" min="0" max="40"></label><label class="f"><span data-a="sf_offer_until"></span><input type="date" id="sfOfferUntil"></label>
+                <label class="f"><span data-a="sf_offer_bn"></span><input id="sfOfferBn" maxlength="80"></label><label class="f"><span data-a="sf_offer_en"></span><input id="sfOfferEn" maxlength="80"></label></div>
+              <p class="muted small sf-note" id="sfOfferNote"></p></div>
+            <div class="card sf-card" data-focus=".hero"><div class="card-h"><h3 data-a="sf_text"></h3></div>
+              <label class="f"><span data-a="sf_tag_bn"></span><input id="sfTagBn" maxlength="160"></label><label class="f"><span data-a="sf_tag_en"></span><input id="sfTagEn" maxlength="160"></label>
+              <label class="sw"><input type="checkbox" id="sNoticeOn"><span data-a="set_notice"></span></label>
+              <div class="fgrid2"><label class="f"><span>বাংলা</span><input type="text" id="sNoticeBn" maxlength="160"></label><label class="f"><span>English</span><input type="text" id="sNoticeEn" maxlength="160"></label></div>
+              <label class="f"><span data-a="sf_notice_url"></span><input type="text" id="sfNoticeUrl" placeholder="shop.html · https://…"></label></div>
+            <div class="card sf-card"><div class="card-h"><h3 data-a="sf_home"></h3></div><p class="muted small" data-a="sf_home_p"></p><ol class="sf-secs" id="sfSecs"></ol></div>
+            <div class="card sf-card" data-focus=".site-foot"><div class="card-h"><h3 data-a="sf_hours"></h3></div>
+              <div class="fgrid2"><label class="f"><span data-a="sf_open"></span><input type="time" id="sfOpen"></label><label class="f"><span data-a="sf_close"></span><input type="time" id="sfClose"></label></div>
+              <label class="f"><span data-a="sf_off"></span><select id="sfOff"></select></label></div>
+            <div class="card sf-card" data-focus=".site-foot"><div class="card-h"><h3 data-a="sf_social"></h3></div>
+              <div class="fgrid2"><label class="f"><span>Facebook</span><input type="url" id="sfFb" placeholder="https://facebook.com/…"></label><label class="f"><span>Instagram</span><input type="url" id="sfIg" placeholder="https://instagram.com/…"></label>
+                <label class="f"><span>YouTube</span><input type="url" id="sfYt" placeholder="https://youtube.com/@…"></label><label class="f"><span>TikTok</span><input type="url" id="sfTt" placeholder="https://tiktok.com/@…"></label></div></div>
+            <div class="sf-save"><span class="sf-state" id="sfState"></span><span class="grow"></span><button type="button" class="a-btn sf-prev-btn" id="sfPrevBtn" data-a="sf_show_prev"></button><button class="a-btn" type="button" id="sfReset" data-a="sf_reset"></button><button class="a-btn gold" type="submit" data-a="sf_save"></button></div>
+          </form>
+          <aside class="sf-prev" id="sfPrev">
+            <div class="sf-prev-h"><b data-a="sf_preview"></b><div class="chips"><button type="button" class="chip on" data-pw="phone" data-a="sf_phone"></button><button type="button" class="chip" data-pw="desk" data-a="sf_desk"></button></div><button type="button" class="icon-btn" id="sfPrevX" aria-label="Close">✕</button></div>
+            <div class="sf-frame phone" id="sfFrameWrap"><iframe id="sfFrame" title="Preview"></iframe></div>
+          </aside>
+        </div>
+        <div class="card narrow sf-push" id="pushCard"></div>
+      </section>
+
+      <!-- Reviews -->
+      <section class="view" data-view="reviews"><div id="rvAdmin"></div></section>
+
       <!-- Settings -->
       <section class="view" data-view="settings">
         <form class="card narrow" id="setForm" autocomplete="off">
@@ -173,9 +214,7 @@
             <label class="f"><span data-a="set_sch_m"></span><input type="number" step="1" min="3" max="36" id="sSchM"></label>
             <label class="f"><span data-a="set_sch_b"></span><input type="number" step="5" min="0" max="200" id="sSchB"></label>
           </div>
-          <label class="sw"><input type="checkbox" id="sNoticeOn"><span data-a="set_notice"></span></label>
-          <label class="f"><span>বাংলা</span><input type="text" id="sNoticeBn" maxlength="160"></label>
-          <label class="f"><span>English</span><input type="text" id="sNoticeEn" maxlength="160"></label>
+          <p class="muted small" data-a="set_moved"></p>
           <button class="a-btn gold" type="submit" data-a="save"></button>
         </form>
         <div class="card narrow sms-card" id="setupCard"></div>

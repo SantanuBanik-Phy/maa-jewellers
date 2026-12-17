@@ -68,3 +68,15 @@ Customers can now register and sign in on `/account.html` ("আমার অ্�
 2. **Authentication → Settings → Authorized domains** → make sure `maa-jewellers-shop.vercel.app` (and any own domain) is listed — Google sign-in only works on listed domains.
 3. **Firestore → Rules** → paste the new `firestore.rules` from this repo → **Publish** (adds customer profiles and "read my own orders").
 4. Customer list: admin panel → **গ্রাহক / Customers** shows registered customers and guest buyers.
+
+---
+
+## Reviews and notifications (v12) · রিভিউ ও নোটিফিকেশন
+1. **Firestore → Rules** → paste the new `firestore.rules` from this repo → **Publish**.
+   নতুন রুলস ছাড়া রিভিউ আর নোটিফিকেশন চলবে না (বাকি সব আগের মতোই চলবে)। Admin → সেটিংস → “সেটআপ পরীক্ষা” এ দেখাবে।
+2. **Notifications (one time)** — Firebase console → ⚙ **Project settings → Cloud Messaging** → *Web Push certificates* →
+   **Generate key pair** → copy the long key that starts with `B` → admin panel → **সাইট সাজান** → 🔔 নোটিফিকেশন →
+   paste → **সেভ করুন**. This key is public (not a secret). Until it is saved, the “notify me” buttons stay hidden.
+   Messages are sent by the server with the same Firebase service account that is already in Vercel — nothing else to add.
+3. Reviews: when an order is **Delivered**, the customer can review it from the tracking page or their account.
+   New reviews wait in admin → **রিভিউ**; press “অনুমোদন দিন” to show one on the home page (you can add a reply).

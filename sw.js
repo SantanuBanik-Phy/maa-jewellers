@@ -3,8 +3,9 @@
  *   the last saved copy opens instead, so the shop still works on a weak mobile connection.
  * - Photos, fonts and the Firebase library: cache first; they never change, so repeat visits skip the download.
  * - Payments, the admin panel, /api, Firebase data and the Google Sheet are never cached.
+ * - Notifications (rate changes, offers, order updates) arrive here from Firebase Cloud Messaging and open the right page.
  * Bump V to clear every old cache. */
-const V = 'mj-v9';
+const V = 'mj-v12';
 const IMG = V + '-media';
 const CORE = ['/', '/assets/style.css', '/assets/app.js', '/assets/logo.svg', '/manifest.webmanifest'];
 
@@ -72,4 +73,26 @@ self.addEventListener('fetch', (e) => {
   if (u.hostname === 'images.unsplash.com' || u.hostname === 'fonts.gstatic.com' ||
       (u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/'))) return e.respondWith(cacheFirst(req));
   if (u.hostname === 'fonts.googleapis.com') return e.respondWith(staleWhileRevalidate(req));
+});
+
+/* ---------- notifications ----------
+ * The shop's server sends data-only messages: { title, body, url, tag, lang }. */
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { const j = e.data ? e.data.json() : {}; d = j.data || j.notification || j; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  const title = d.title || 'মা জুয়েলার্স';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: d.body || '', icon: '/assets/icons/icon-192.png', badge: '/assets/icons/badge-96.png',
+    tag: d.tag || 'mj', renotify: !!d.tag, lang: d.lang || 'bn', data: { url: d.url || '/' }, vibrate: [80, 40, 80]
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ws) => {
+    const w = ws.find((c) => c.url.startsWith(self.location.origin));
+    if (w) return w.navigate(url.href).then((c) => (c || w).focus()).catch(() => w.focus());
+    return self.clients.openWindow(url.href);
+  }));
 });

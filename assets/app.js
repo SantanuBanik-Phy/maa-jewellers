@@ -37,8 +37,21 @@ const CONFIG = {
   schemeOn: false,                    // monthly gold savings scheme (only shown as joinable when the shop turns it on)
   schemeMonths: 11, schemeBonus: 0,   // scheme length and the shop's gift, as % of one monthly instalment
   liveEverySec: 60,                   // international price refresh
-  fxEveryMin: 30
+  fxEveryMin: 30,
+  /* set from admin → "সাইট সাজান" (Storefront); these are only the defaults */
+  baseMaking: 6,                      // the shop's normal making charge (making = offer % while an offer runs)
+  offer: null,                        // { making, end, bn, en } — making-charge offer
+  accent: 'gold',                     // background mood around the gold: gold | rose | emerald | royal | night | pearl
+  fest: '', festTxt: {},              // festival greeting on the home page
+  hours: { open: '10:00', close: '21:00', off: -1 },   // shop hours (Dhaka time); off = weekly holiday 0 Sun … 6 Sat, -1 none
+  social: {},                         // { fb, ig, yt, tt } page links
+  home: null,                         // { order: [...], hide: [...] } home page sections
+  heroTag: null,                      // { bn, en } own tagline under the shop name
+  vapid: ''                           // Web Push public key (Firebase → Cloud Messaging → Web Push certificates)
 };
+const ACCENTS = ['gold', 'rose', 'emerald', 'royal', 'night', 'pearl'];
+const FESTS = ['eid', 'puja', 'boishakh', 'wedding', 'newyear', 'victory', 'custom'];
+const HOME_SECS = ['rates', 'featured', 'collections', 'services', 'custom', 'reviews', 'why', 'how', 'payment', 'cta'];
 
 /* BAJUS rates per bhori (VAT included). Effective 20 Nov 2026. */
 const BUILTIN = { date: '2026-11-20', k22: 201146, k21: 192106, k18: 164987, trad: 135886 };
@@ -96,6 +109,27 @@ bn: {
   bud_u50: '৫০ হাজারের নিচে', bud_b50: '৫০ হাজার – ১ লাখ', bud_b100: '১ – ২ লাখ', bud_b200: '২ – ৫ লাখ', bud_b500: '৫ লাখের বেশি',
   hist_t: 'দরের গতিপথ', hist_sub: 'শেষ {n}টি প্রকাশিত দর · ২২ ক্যারেট প্রতি ভরি', hist_hi: 'সর্বোচ্চ', hist_lo: 'সর্বনিম্ন',
   since_up: 'আপনার শেষ ভিজিটের পর ২২ ক্যারেটের দর {v} বেড়েছে', since_down: 'আপনার শেষ ভিজিটের পর ২২ ক্যারেটের দর {v} কমেছে',
+  srch: 'খুঁজুন', srch_ph: 'গহনা, সেবা বা পেজ খুঁজুন…', srch_pop: 'জনপ্রিয় খোঁজ', srch_recent: 'সাম্প্রতিক খোঁজ', srch_clear: 'মুছুন',
+  srch_none: '“{q}” দিয়ে কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন বা হোয়াটসঅ্যাপে জিজ্ঞেস করুন।', srch_g_prod: 'গহনা', srch_g_cat: 'ধরন', srch_g_tool: 'স্মার্ট সেবা', srch_g_page: 'পেজ', srch_g_rate: 'আজকের দর',
+  srch_voice: 'বলে খুঁজুন', srch_listen: 'শুনছি… বলুন', srch_hint: 'Enter চাপলে খুলবে · ↑ ↓ দিয়ে বাছুন', srch_all: '“{q}” — শপে সব দেখুন', srch_ask: 'হোয়াটসঅ্যাপে জিজ্ঞেস করুন',
+  mg_bud: 'বাজেট অনুযায়ী', mg_col: 'সংগ্রহ', mg_rate: 'আজকের ২২ ক্যারেট', mg_rate_go: 'সব দর দেখুন', mg_srv_all: 'সব সেবা দেখুন',
+  d_pages: 'পেজ', d_cats: 'গহনার ধরন', d_tools: 'স্মার্ট সেবা',
+  s_tryon: 'পরে দেখুন', s_size: 'মাপ', s_exch: 'পুরনো সোনা', s_save: 'সঞ্চয়', s_gift: 'উপহার', s_visit: 'ভিডিও কল', s_conv: 'ওজন', s_cmp: 'তুলনা',
+  q_aria: 'দ্রুত শর্টকাট', q_rates: 'আজকের দর', q_new: 'নতুন গহনা', q_bridal: 'বিয়ের গহনা', q_tryon: 'পরে দেখুন', q_size: 'মাপ জানুন', q_exch: 'পুরনো সোনা', q_gift: 'উপহার', q_custom: 'অর্ডারে তৈরি',
+  h_open: 'এখন খোলা', h_closed: 'এখন বন্ধ', h_closes: '{t} বন্ধ হবে', h_opens: '{t} খুলবে', h_tomorrow: 'কাল', h_title: 'দোকানের সময়', h_daily: 'প্রতিদিন {a} থেকে {b}', h_off: '{d} বন্ধ',
+  of_k: 'বিশেষ অফার', of_title: 'মজুরিতে বিশেষ ছাড়', of_mk: 'মজুরি {a} থেকে কমে {b}', of_chip: 'মজুরি মাত্র {b}', of_until: '{d} পর্যন্ত', of_left: 'আর {d} দিন {h} ঘণ্টা', of_left_h: 'আর {h} ঘণ্টা {m} মিনিট', of_go: 'অফারের গহনা দেখুন',
+  fest_eid: 'ঈদ মোবারক', fest_eid_s: 'আপনাকে ও আপনার পরিবারকে ঈদের শুভেচ্ছা', fest_puja: 'শুভ শারদীয়া', fest_puja_s: 'পূজার আনন্দে সাজুন নতুন গহনায়',
+  fest_boishakh: 'শুভ নববর্ষ', fest_boishakh_s: 'নতুন বছরের শুভেচ্ছা — হালখাতায় আসবেন', fest_wedding: 'বিয়ের মৌসুম', fest_wedding_s: 'বিয়ের গহনার পুরো সংগ্রহ এখন দোকানে',
+  fest_newyear: 'শুভ নতুন বছর', fest_newyear_s: 'নতুন বছরে নতুন ঝলক', fest_victory: 'বিজয়ের শুভেচ্ছা', fest_victory_s: 'লাল-সবুজের দেশকে ভালোবাসা',
+  rv_k: 'গ্রাহকদের কথা', rv_title: 'যাঁরা আমাদের কাছ থেকে কিনেছেন', rv_avg: '{n}টি রিভিউ', rv_verified: 'যাচাইকৃত ক্রেতা', rv_reply: 'দোকানের উত্তর', rv_write: 'রিভিউ দিন',
+  rv_dlg_t: 'আপনার অভিজ্ঞতা জানান', rv_dlg_s: 'অর্ডার {id}', rv_stars: 'কয়টি তারা দেবেন?', rv_text: 'আপনার মতামত', rv_text_ph: 'গহনা, দাম বা সেবা — কেমন লাগল?', rv_name: 'নাম (যেভাবে দেখাবে)',
+  rv_phone: 'অর্ডারের ফোন নম্বর', rv_send: 'রিভিউ পাঠান', rv_thanks: 'ধন্যবাদ! দোকান দেখে নেওয়ার পর রিভিউটি ওয়েবসাইটে দেখা যাবে।', rv_err_star: 'কয়টি তারা দেবেন, বেছে নিন',
+  rv_err_phone: 'অর্ডারে যে ফোন নম্বর দিয়েছিলেন সেটি লিখুন', rv_err_order: 'এই অর্ডারটি এখনও ডেলিভারি হয়নি বা খুঁজে পাওয়া যায়নি', rv_err: 'পাঠানো যায়নি, একটু পরে আবার চেষ্টা করুন',
+  rv_dup: 'এই অর্ডারের রিভিউ আগেই পাঠানো হয়েছে', rv_done: 'রিভিউ পাঠানো হয়েছে', rv_star_n: '{n} তারা', rv_err_text: 'দুই-এক লাইনে মতামত লিখুন',
+  pu_bell: 'দাম বদলালে জানান', pu_on: 'নোটিফিকেশন চালু', pu_ok: 'চালু হয়েছে — দাম, অফার ও অর্ডারের খবর নোটিফিকেশনে পাবেন', pu_denied: 'নোটিফিকেশনের অনুমতি বন্ধ আছে। ব্রাউজার বা ফোনের সেটিংস থেকে চালু করুন।',
+  pu_unsup: 'এই ব্রাউজারে নোটিফিকেশন চলে না', pu_err: 'চালু করা যায়নি, একটু পরে আবার চেষ্টা করুন', pu_order: 'এই অর্ডারের খবর নোটিফিকেশনে পান', pu_order_on: 'এই অর্ডারের খবর নোটিফিকেশনে আসবে',
+  pu_acc_t: 'নোটিফিকেশন', pu_acc_d: 'আজকের দর বদলালে, নতুন অফার এলে আর আপনার অর্ডারের প্রতিটি ধাপে জানাব।', pu_offed: 'নোটিফিকেশন বন্ধ হয়েছে', pu_turn_on: 'চালু করুন', pu_turn_off: 'বন্ধ করুন',
+  soc_t: 'আমাদের সাথে থাকুন', undo: 'ফিরিয়ে আনুন', zoom_hover: 'মাউস রাখলে বড় হবে', zoom_tap: 'দুবার চাপলে বড় হবে', qr_show: 'QR দেখুন',
   nav_home: 'হোম', nav_shop: 'শপ', nav_calc: 'হিসাব', nav_invoice: 'চালান', nav_about: 'আমাদের কথা', nav_contact: 'যোগাযোগ',
   nav_home_en: 'Home', nav_shop_en: 'Shop', nav_calc_en: 'Calculator', nav_invoice_en: 'Invoice', nav_about_en: 'About', nav_contact_en: 'Contact',
   menu: 'মেনু', close: 'বন্ধ করুন', lang_aria: 'Switch to English', theme_aria: 'থিম পরিবর্তন', cart: 'কার্ট', cart_aria: 'কার্ট ও হিসাব',
@@ -326,6 +360,27 @@ en: {
   bud_u50: 'Under ৳50k', bud_b50: '৳50k – 1 lakh', bud_b100: '1 – 2 lakh', bud_b200: '2 – 5 lakh', bud_b500: 'Over 5 lakh',
   hist_t: 'Rate trend', hist_sub: 'Last {n} published rates · 22K per bhori', hist_hi: 'High', hist_lo: 'Low',
   since_up: '22K is up {v} since your last visit', since_down: '22K is down {v} since your last visit',
+  srch: 'Search', srch_ph: 'Search jewellery, services or pages…', srch_pop: 'Popular', srch_recent: 'Recent searches', srch_clear: 'Clear',
+  srch_none: 'Nothing found for “{q}”. Try another word or ask us on WhatsApp.', srch_g_prod: 'Jewellery', srch_g_cat: 'Categories', srch_g_tool: 'Smart services', srch_g_page: 'Pages', srch_g_rate: 'Today’s rate',
+  srch_voice: 'Search by voice', srch_listen: 'Listening… speak now', srch_hint: 'Enter to open · ↑ ↓ to move', srch_all: 'See all “{q}” in the shop', srch_ask: 'Ask on WhatsApp',
+  mg_bud: 'By budget', mg_col: 'Collections', mg_rate: 'Today’s 22K', mg_rate_go: 'See all rates', mg_srv_all: 'See all services',
+  d_pages: 'Pages', d_cats: 'Jewellery', d_tools: 'Smart services',
+  s_tryon: 'Try on', s_size: 'Size', s_exch: 'Old gold', s_save: 'Savings', s_gift: 'Gifts', s_visit: 'Video call', s_conv: 'Weight', s_cmp: 'Compare',
+  q_aria: 'Quick shortcuts', q_rates: 'Today’s rate', q_new: 'New in', q_bridal: 'Bridal', q_tryon: 'Try on', q_size: 'Find size', q_exch: 'Old gold', q_gift: 'Gifts', q_custom: 'Made to order',
+  h_open: 'Open now', h_closed: 'Closed now', h_closes: 'closes {t}', h_opens: 'opens {t}', h_tomorrow: 'tomorrow', h_title: 'Shop hours', h_daily: 'Every day {a} – {b}', h_off: 'closed on {d}',
+  of_k: 'Special offer', of_title: 'Making charge offer', of_mk: 'Making charge {a} → {b}', of_chip: 'Making only {b}', of_until: 'until {d}', of_left: '{d}d {h}h left', of_left_h: '{h}h {m}m left', of_go: 'Shop the offer',
+  fest_eid: 'Eid Mubarak', fest_eid_s: 'Warm Eid wishes to you and your family', fest_puja: 'Happy Durga Puja', fest_puja_s: 'Celebrate Puja in new gold',
+  fest_boishakh: 'Shubho Noboborsho', fest_boishakh_s: 'Happy Bengali New Year — join us for Halkhata', fest_wedding: 'Wedding season', fest_wedding_s: 'Our full bridal collection is in store now',
+  fest_newyear: 'Happy New Year', fest_newyear_s: 'New year, new sparkle', fest_victory: 'Victory Day greetings', fest_victory_s: 'Love for the land of red and green',
+  rv_k: 'Customer reviews', rv_title: 'From people who bought from us', rv_avg: '{n} reviews', rv_verified: 'Verified buyer', rv_reply: 'Reply from the shop', rv_write: 'Write a review',
+  rv_dlg_t: 'Tell us how it went', rv_dlg_s: 'Order {id}', rv_stars: 'How many stars?', rv_text: 'Your review', rv_text_ph: 'How was the jewellery, the price, the service?', rv_name: 'Name (as shown)',
+  rv_phone: 'Phone number on the order', rv_send: 'Send review', rv_thanks: 'Thank you! Your review will appear on the website once the shop has seen it.', rv_err_star: 'Choose how many stars',
+  rv_err_phone: 'Enter the phone number you used on the order', rv_err_order: 'This order has not been delivered yet or could not be found', rv_err: 'Could not send, please try again shortly',
+  rv_dup: 'A review for this order was already sent', rv_done: 'Review sent', rv_star_n: '{n} stars', rv_err_text: 'Write a line or two',
+  pu_bell: 'Notify me of rate changes', pu_on: 'Notifications on', pu_ok: 'Done — you’ll get rate, offer and order updates', pu_denied: 'Notifications are blocked. Allow them in your browser or phone settings.',
+  pu_unsup: 'This browser can’t show notifications', pu_err: 'Could not turn on, please try again', pu_order: 'Get updates for this order', pu_order_on: 'Updates for this order will come as notifications',
+  pu_acc_t: 'Notifications', pu_acc_d: 'We’ll tell you when the rate changes, when there’s an offer and at every step of your order.', pu_offed: 'Notifications turned off', pu_turn_on: 'Turn on', pu_turn_off: 'Turn off',
+  soc_t: 'Follow us', undo: 'Undo', zoom_hover: 'Hover to zoom', zoom_tap: 'Double-tap to zoom', qr_show: 'Show QR',
   nav_home: 'Home', nav_shop: 'Shop', nav_calc: 'Calculator', nav_invoice: 'Invoice', nav_about: 'About', nav_contact: 'Contact',
   nav_home_en: 'হোম', nav_shop_en: 'শপ', nav_calc_en: 'হিসাব', nav_invoice_en: 'চালান', nav_about_en: 'আমাদের কথা', nav_contact_en: 'যোগাযোগ',
   menu: 'Menu', close: 'Close', lang_aria: 'বাংলায় দেখুন', theme_aria: 'Switch theme', cart: 'Cart', cart_aria: 'Cart & calculation',
@@ -619,6 +674,8 @@ function words(n) {
    STATE
    ===================================================================== */
 const PAGE = document.body.dataset.page || 'home';
+// admin.html → সাইট সাজান shows the home page in a frame with ?preview=1 and sends unsaved settings to it
+const PREVIEW = /[?&]preview=1\b/.test(location.search) && window.parent !== window;
 // Opened inside the Android app (Trusted Web Activity): it starts on ?source=twa or with an android-app:// referrer
 const IN_APP = (() => {
   try {
@@ -646,7 +703,7 @@ const cachedCatalog = LS.get('mj_catalog_cache', null);
 if (Array.isArray(cachedCatalog) && cachedCatalog.length) catalog = cachedCatalog;
 function applySettings(st, quiet) {
   if (!st) return;
-  if (toNum(st.making) || st.making === 0) CONFIG.making = Number(st.making);
+  if (toNum(st.making) || st.making === 0) CONFIG.baseMaking = Number(st.making);
   if (toNum(st.lockMinutes)) CONFIG.lockMinutes = Number(st.lockMinutes);
   if (/^01[3-9]\d{8}$/.test(st.bkash || '')) CONFIG.bkash = st.bkash;
   if (/^01[3-9]\d{8}$/.test(st.nagad || '')) CONFIG.nagad = st.nagad;
@@ -658,8 +715,36 @@ function applySettings(st, quiet) {
   if (st.schemeOn != null) CONFIG.schemeOn = !!st.schemeOn;
   if (toNum(st.schemeMonths)) CONFIG.schemeMonths = Math.min(36, Math.max(3, Math.round(+st.schemeMonths)));
   if (st.schemeBonus != null && isFinite(+st.schemeBonus)) CONFIG.schemeBonus = Math.min(200, Math.max(0, +st.schemeBonus));
-  CONFIG.notice = st.noticeOn ? { bn: st.notice_bn || '', en: st.notice_en || '' } : null;
-  if (!quiet) LS.set('mj_settings_cache', st);
+  CONFIG.notice = st.noticeOn ? { bn: st.notice_bn || '', en: st.notice_en || '', url: safeUrl(st.noticeUrl) } : null;
+  // making-charge offer: a lower making % until the end of the chosen day (Dhaka time)
+  const oEnd = /^\d{4}-\d{2}-\d{2}$/.test(st.offerUntil || '') ? Date.parse(st.offerUntil + 'T23:59:59+06:00') : 0;
+  CONFIG.offer = st.offerOn && st.offerMaking !== '' && st.offerMaking != null && isFinite(+st.offerMaking) && +st.offerMaking >= 0 && +st.offerMaking < CONFIG.baseMaking && (!oEnd || oEnd > Date.now())
+    ? { making: +st.offerMaking, end: oEnd, bn: String(st.offer_bn || '').slice(0, 80), en: String(st.offer_en || '').slice(0, 80) } : null;
+  CONFIG.making = CONFIG.offer ? CONFIG.offer.making : CONFIG.baseMaking;
+  CONFIG.accent = ACCENTS.includes(st.accent) ? st.accent : 'gold';
+  CONFIG.fest = FESTS.includes(st.fest) ? st.fest : '';
+  CONFIG.festTxt = { bn: String(st.fest_bn || '').slice(0, 80), en: String(st.fest_en || '').slice(0, 80), sbn: String(st.fest_sbn || '').slice(0, 140), sen: String(st.fest_sen || '').slice(0, 140) };
+  const hm = (v, d) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : d;
+  if (st.hours && typeof st.hours === 'object') {
+    const H = { open: hm(st.hours.open, '10:00'), close: hm(st.hours.close, '21:00'), off: Number.isInteger(+st.hours.off) && +st.hours.off >= -1 && +st.hours.off <= 6 ? +st.hours.off : -1 };
+    if (H.close > H.open) CONFIG.hours = H;
+  }
+  if (st.social && typeof st.social === 'object') CONFIG.social = Object.fromEntries(['fb', 'ig', 'yt', 'tt'].map(k => [k, safeUrl(st.social[k], true)]).filter(x => x[1]));
+  if (st.home && Array.isArray(st.home.order)) CONFIG.home = { order: st.home.order.filter(k => HOME_SECS.includes(k)), hide: (Array.isArray(st.home.hide) ? st.home.hide : []).filter(k => HOME_SECS.includes(k)) };
+  CONFIG.heroTag = st.heroTag_bn || st.heroTag_en ? { bn: String(st.heroTag_bn || '').slice(0, 160), en: String(st.heroTag_en || '').slice(0, 160) } : null;
+  CONFIG.vapid = /^[A-Za-z0-9_-]{60,120}$/.test(st.vapid || '') ? st.vapid : '';
+  applyAccent();
+  if (!quiet && !PREVIEW) LS.set('mj_settings_cache', st);
+}
+function safeUrl(u, ext) {
+  u = String(u || '').trim(); if (!u) return '';
+  if (!ext && /^[\w-]+\.html([?#][^\s"'<>]*)?$/.test(u)) return u;
+  return /^https:\/\/[^\s"'<>]+$/.test(u) ? u : '';
+}
+function applyAccent() {
+  if (PAGE === 'admin') return;
+  const h = document.documentElement;
+  if (CONFIG.accent && CONFIG.accent !== 'gold') h.dataset.accent = CONFIG.accent; else delete h.dataset.accent;
 }
 let invoice = LS.get('mj_invoice', null);
 let live = { state: 'wait', spot: 0, prev: 0, at: 0 };
@@ -777,6 +862,14 @@ const ICON = {
   t_visit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.6"/><path d="M15.5 10.5 21 7.4v9.2l-5.5-3.1"/><circle cx="9" cy="12" r="2.2"/></svg>',
   t_conv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v17M7.5 20.5h9M4 7h16"/><path d="M4 7 1.8 12.6a2.4 2.4 0 0 0 4.4 0zM20 7l-2.2 5.6a2.4 2.4 0 0 0 4.4 0z"/></svg>',
   t_cmp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.8"/><rect x="14" y="4" width="7" height="16" rx="1.8"/><path d="M10 9.5h4M10 14.5h4"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>',
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2.5l1.9 6.1L19 10.5l-6.1 1.9L11 18.5l-1.9-6.1L3 10.5l6.1-1.9z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" opacity=".7"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9v6l5-3z" fill="currentColor"/></svg>',
+  music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.5-5.5 6.5-5.5s5.5 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>',
   filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M7 12h10M10 17.5h4"/></svg>',
   appDl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10 18.5h4"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
@@ -858,6 +951,7 @@ function injectChrome() {
       <a class="lockup" href="index.html" id="lockup">${emblem({ sparkle: true })}<span><span class="w1" data-i18n="brand"></span><span class="w2">MAA JEWELLERS</span></span></a>
       <nav class="navlinks" id="navlinks"></nav>
       <div class="tools">
+        <button class="tbtn srch-btn" type="button" data-search>${ICON.search}<span class="lbl-txt">${'/'}</span></button>
         <button class="tbtn" type="button" data-lang-toggle>${ICON.globe}<span class="lbl-txt" id="langLbl"></span></button>
         <button class="tbtn" type="button" data-theme-toggle>${ICON.moon}${ICON.sun}</button>
         <a class="tbtn acc-btn" href="account.html" id="accBtn">${ICON.user}<span class="av" id="accAv" hidden></span></a>
@@ -871,7 +965,11 @@ function injectChrome() {
     <div class="panel glass" role="dialog" aria-modal="true">
       <div class="dhead"><a class="lockup" href="index.html">${emblem()}<span><span class="w1" data-i18n="brand"></span><span class="w2">MAA JEWELLERS</span></span></a>
       <button class="tbtn" type="button" data-close-menu>${ICON.x}</button></div>
-      <div id="drawerLinks"></div>
+      <button class="d-search" type="button" data-search>${ICON.search}<span id="dSearchTxt"></span></button>
+      <div class="d-open" id="drawerOpen"></div>
+      <h5 class="d-h" id="dhPages"></h5><div id="drawerLinks" class="d-pages"></div>
+      <h5 class="d-h" id="dhCats"></h5><div class="d-cats" id="drawerCats"></div>
+      <h5 class="d-h" id="dhTools"></h5><div class="d-tools" id="drawerTools"></div>
       <div style="display:flex;gap:8px;margin-top:14px"><button class="tbtn" type="button" data-lang-toggle style="flex:1">${ICON.globe}<span id="langLbl2"></span></button><button class="tbtn" type="button" data-theme-toggle style="flex:1">${ICON.moon}${ICON.sun}</button></div>
       <a class="btn btn-wa" style="margin-top:14px" data-wa href="${waLink()}" target="_blank" rel="noopener">${ICON.wa}<span>${CONFIG.whatsappShow}</span></a>
       <a class="app-get" style="margin-top:12px" href="app.apk" data-apk>${ICON.appDl}<span data-i18n="apk_link"></span></a>
@@ -882,13 +980,13 @@ function injectChrome() {
     <div class="foot-grid glass">
       <div><a class="lockup" href="index.html">${emblem()}<span><span class="w1" data-i18n="brand"></span><span class="w2">MAA JEWELLERS</span></span></a>
         <p data-i18n="foot_about"></p><p><span data-i18n="proprietor"></span>: <b style="color:var(--ink)" data-i18n="owner"></b></p>
-        <a class="app-get" href="app.apk" data-apk>${ICON.appDl}<span data-i18n="apk_link"></span></a></div>
+        <a class="app-get" href="app.apk" data-apk>${ICON.appDl}<span data-i18n="apk_link"></span></a><div class="foot-soc" id="footSoc"></div></div>
       <div><h4 data-i18n="foot_pages"></h4><div id="footLinks"></div></div>
       <div><h4 data-i18n="foot_rates"></h4><div id="footRates"></div></div>
       <div><h4 data-i18n="foot_contact"></h4>
         <a href="tel:${CONFIG.phone}">${ICON.phone.replace('<svg', '<svg style="display:inline;width:15px;height:15px;vertical-align:-2px;margin-right:6px"')}<span data-digits="${CONFIG.phoneShow}"></span></a>
         <a href="${waLink()}" target="_blank" rel="noopener" data-wa>${ICON.wa.replace('<svg', '<svg style="display:inline;width:15px;height:15px;vertical-align:-2px;margin-right:6px"')}<span data-digits="${CONFIG.whatsappShow}"></span></a>
-        <p data-i18n="address"></p></div>
+        <p data-i18n="address"></p><div class="foot-open" id="footOpen"></div></div>
     </div>
     <div class="accept glass" id="footAccept"></div>
     <div class="foot-bottom"><span>© <span id="year"></span> <span data-i18n="brand"></span> · <span data-i18n="rights"></span></span><span>MAA JEWELLERS · PARASHURAM · FENI</span></div>
@@ -903,8 +1001,7 @@ function injectChrome() {
 }
 
 function renderChrome() {
-  $('#navlinks').innerHTML = NAV.map(([k, h]) => `<a href="${h}" class="${PAGE === k ? 'active' : ''}" ${PAGE === k ? 'aria-current="page"' : ''}>${t('nav_' + k)}</a>`).join('');
-  $('#drawerLinks').innerHTML = NAV.map(([k, h]) => `<a class="dl ${PAGE === k ? 'active' : ''}" href="${h}">${t('nav_' + k)}<span>${t('nav_' + k + '_en')}</span></a>`).join('');
+  renderNav();
   $('#footLinks').innerHTML = NAV.map(([k, h]) => `<a href="${h}">${t('nav_' + k)}</a>`).join('');
   $('#footRates').innerHTML = CARATS.map(k => `<a href="index.html#rates">${t(k)} · <b style="color:var(--hi)">${money(rateOf(k))}</b></a>`).join('');
   $('#langLbl').textContent = lang === 'bn' ? 'EN' : 'বাং';
@@ -917,7 +1014,6 @@ function renderChrome() {
   $('#accBtn').setAttribute('aria-label', t('nav_account')); $('#accBtn').classList.toggle('active', PAGE === 'account');
   const av = $('#accAv');
   if (av) { av.hidden = !user; av.innerHTML = user ? (user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : esc(initialOf(user))) : ''; }
-  $('#drawerLinks').insertAdjacentHTML('beforeend', `<a class="dl ${PAGE === 'account' ? 'active' : ''}" href="account.html">${t('nav_account')}<span>${t('nav_account_en')}</span></a>`);
   $('#fab').setAttribute('aria-label', t('cart_aria'));
   const tb = $('#tabbar');
   if (tb) {
@@ -933,7 +1029,7 @@ function renderChrome() {
   $('#year').textContent = dg(new Date().getFullYear());
   $('#footAccept').innerHTML = payBadges();
   const nt = $('#notice');
-  if (nt) { const msg = CONFIG.notice && (CONFIG.notice[lang] || CONFIG.notice.bn || CONFIG.notice.en); nt.hidden = !msg; nt.innerHTML = msg ? `<span>✦</span><b>${esc(msg)}</b><span>✦</span>` : ''; }
+  if (nt) { const msg = CONFIG.notice && (CONFIG.notice[lang] || CONFIG.notice.bn || CONFIG.notice.en); nt.hidden = !msg; nt.innerHTML = msg ? (CONFIG.notice.url ? `<a href="${esc(CONFIG.notice.url)}"${/^https:/.test(CONFIG.notice.url) ? ' target="_blank" rel="noopener"' : ''}><span>✦</span><b>${esc(msg)}</b>${ICON.arrow}</a>` : `<span>✦</span><b>${esc(msg)}</b><span>✦</span>`) : ''; }
   $$('[data-wa]').forEach(a => { if (a.tagName === 'A') a.href = waLink(t('wa_hi')); });
   updateCartBadges();
 }
@@ -1107,7 +1203,8 @@ function renderRateBoard() {
         ${rateChange(k)}
       </article>`).join('')}</div>
     <div class="rate-foot glass"><div class="meta"><span class="ic">${ICON.cal}</span><span>${meta}</span></div>
-      <span class="lockpill">${ICON.lock}<span>${t('est_note')}</span></span></div>
+      <span class="lockpill">${ICON.lock}<span>${t('est_note')}</span></span>
+      ${pushBtn()}</div>
     ${rateTrend()}
     <div class="intl-panel glass" id="intlPanel" aria-live="polite"></div>`;
   renderIntlPanel();
@@ -1221,6 +1318,7 @@ function productCard(p, i = 0) {
     <h3>${esc(pName(p))}</h3>
     <div class="meta">${t('cat_' + p.cat)} · ${weightText(p.w)}</div>
     <div class="price"><small>${t('est')}</small><b>${money(e.total)}</b></div>
+    ${CONFIG.offer ? `<div class="of-chip">${ICON.spark}<span>${t('of_chip', { b: pct(CONFIG.offer.making) })}</span><s>${pct(CONFIG.baseMaking)}</s></div>` : ''}
     <div class="acts">
       <button class="btn btn-gold btn-sm" type="button" data-add="${p.id}" ${p.soldOut ? 'disabled' : ''}>${ICON.cartAdd}<span>${t('add_cart')}</span></button>
       <a class="btn btn-wa btn-sm btn-icon" href="${waLink(productMsg(p))}" target="_blank" rel="noopener" aria-label="${esc(t('enquire'))}">${ICON.wa}</a>
@@ -1303,6 +1401,8 @@ function bindShop() {
   if (BUDGETS.some(b => b[0] === qs.get('bud'))) shopState.bud = qs.get('bud');
   if (['bridal', 'best', 'new'].includes(qs.get('badge'))) shopState.badge = qs.get('badge');
   if (CARATS.includes(qs.get('kt'))) shopState.kt = qs.get('kt');
+  if (qs.get('q')) { shopState.q = qs.get('q').slice(0, 60); $('#search').value = shopState.q; }
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (CATS.includes(h)) { shopState.cat = h; renderShop(); } });
   $('#sort').parentElement.insertAdjacentHTML('afterend', `<button class="fbtn" type="button" id="filtBtn" aria-label="${esc(t('filter'))}">${ICON.filter}<span>${t('filter')}</span><b id="filtN"></b></button>`);
   $('#filtBtn').addEventListener('click', openFilter);
   $('#shopGrid').addEventListener('click', e => { if (e.target.closest('[data-fclear-shop]')) { shopState.bud = shopState.badge = shopState.kt = ''; renderShop(); } });
@@ -1393,7 +1493,7 @@ function renderQV() {
   const e = estimate(p, qvState.kt);
   $('#qvBody').innerHTML = `<button class="tbtn dlg-x" type="button" data-close-dlg aria-label="${t('close')}">${ICON.x}</button>
     <div class="qv-grid">
-      <div class="qv-art">${art(p.cat, p.gem)}${photo(p, 900)}<button class="wish ${wish.has(p.id) ? 'on' : ''}" type="button" data-wish="${p.id}" aria-label="${esc(t('wish_aria'))}" aria-pressed="${wish.has(p.id)}">${ICON.heart}</button>${p.img && p.credit ? `<span class="credit">${t('photo_by')}: ${esc(p.credit)}</span>` : ''}</div>
+      <div class="qv-art">${art(p.cat, p.gem)}${photo(p, 900)}<span class="zm-hint">${ICON.search}<span>${t(fine ? 'zoom_hover' : 'zoom_tap')}</span></span><button class="wish ${wish.has(p.id) ? 'on' : ''}" type="button" data-wish="${p.id}" aria-label="${esc(t('wish_aria'))}" aria-pressed="${wish.has(p.id)}">${ICON.heart}</button>${p.img && p.credit ? `<span class="credit">${t('photo_by')}: ${esc(p.credit)}</span>` : ''}</div>
       <div>
         ${p.badge ? `<span class="tag custom">${t('b_' + p.badge)}</span>` : ''}
         <h3 style="margin-top:10px">${esc(pName(p))}</h3>
@@ -1404,7 +1504,7 @@ function renderQV() {
           <div class="r"><span>${t('qv_weight')}</span><span>${weightText(p.w)} · ${num(p.w * GRAM, 3)} ${t('gram')}</span></div>
           <div class="r"><span>${t('today_rate')}</span><span>${money(rateOf(qvState.kt))} / ${t('bhori')}</span></div>
           <div class="r"><span>${t('qv_gold')}</span><span>${money(e.gold)}</span></div>
-          <div class="r"><span>${t('qv_mk', { m: dg(CONFIG.making) })}</span><span>${money(e.making)}</span></div>
+          <div class="r"><span>${t('qv_mk', { m: dg(CONFIG.making) })}${CONFIG.offer ? ` <s class="mk-old">${pct(CONFIG.baseMaking)}</s>` : ''}</span><span>${money(e.making)}</span></div>
         </div>
         <div class="qv-total"><span>${t('qv_total')}</span><b>${money(e.total)}</b></div>
         <div class="qv-acts">
@@ -1419,6 +1519,7 @@ function renderQV() {
         </div>
       </div>
     </div>`;
+  bindZoom($('.qv-art', $('#qvBody')));
 }
 
 /* =====================================================================
@@ -1548,8 +1649,11 @@ function bindCart() {
     if (rb) { const l = cart.find(x => x.id === id); if (l && l.refs) viewImg(l.refs[+rb.dataset.ref]); return; }
     if (e.target.closest('[data-del]')) {
       line.style.transition = 'opacity .35s, transform .35s'; line.style.opacity = '0'; line.style.transform = 'translateX(30px) scale(.97)';
-      setTimeout(() => { cart = cart.filter(x => x.id !== id); saveCart(); renderCart(); }, 320);
-      toast(t('removed')); return;
+      const at = cart.findIndex(x => x.id === id), gone = cart[at];
+      setTimeout(() => { cart = cart.filter(x => x.id !== id); saveCart(); renderCart(); updateCartBadges(); }, 320);
+      if (PAGE === 'admin' || !gone) { toast(t('removed')); return; }
+      toastAct(t('removed'), t('undo'), () => { if (cart.some(x => x.id === gone.id)) return; cart.splice(Math.min(at, cart.length), 0, gone); saveCart(); renderCart(); updateCartBadges(); });
+      return;
     }
     const m = e.target.closest('[data-mode]');
     if (m) {
@@ -1626,7 +1730,7 @@ function rememberOrder(I) {
 function commitInvoice(inv, e, opt) {
   invoice = Object.assign(inv, { justPlaced: PAGE !== 'admin' });
   LS.set('mj_invoice', invoice);
-  if (PAGE !== 'admin') { rememberOrder(inv); cart = []; saveCart(); updateCartBadges(); }
+  if (PAGE !== 'admin') { rememberOrder(inv); cart = []; saveCart(); updateCartBadges(); if (inv.cloud) linkOrderPush(inv.no); }
   if (sheetOn()) { outbox.push(orderPayload(invoice)); LS.set('mj_outbox', outbox); flushOutbox(true); }
   if (inv.pay) { payState.trx = ''; payState.sender = ''; payState.amount = ''; savePay(); }
   if (PAGE === 'pay') { lockState = null; LS.set('mj_lock', null); }
@@ -2072,6 +2176,12 @@ function tickLock() {
 }
 function renderPayCards() {
   const el = $('#payCards'); if (!el) return;
+  if (PAGE === 'home') {   // home: one compact row; the full cards live on the contact and checkout pages
+    el.className = 'pay-strip';
+    const ps = (m, n) => `<div class="ps glass"><span class="ps-logo">${mlogo(m)}</span><span class="ps-t"><small>${t('m_' + m)} · ${t('pay_send_money')}</small><b>${dg(fmtPhone(n))}</b></span><button class="copy" type="button" data-copy="${n}">${ICON.copy}<span>${t('copy')}</span></button></div>`;
+    el.innerHTML = ps('bkash', CONFIG.bkash) + ps('nagad', CONFIG.nagad) + `<button class="ps glass" type="button" data-qrview><span class="ps-logo">${mlogo('qr')}</span><span class="ps-t"><small>${t('m_qr')} · ${t('qr_bank')}</small><b>${t('qr_show')}</b></span>${ICON.arrow}</button>`;
+    return;
+  }
   const mfs = (m, n) => `<article class="paycard glass tilt reveal in">
       <div class="pay-head ${m}">${mlogo(m)}<div><h3>${t('m_' + m)}</h3><small>${t('pay_send_money')} · ${t('m_' + m + '_d')}</small></div></div>
       <div class="numbox"><div><small>${t('send_to')}</small><b>${dg(fmtPhone(n))}</b></div><button class="copy" type="button" data-copy="${n}">${ICON.copy}<span>${t('copy')}</span></button></div>
@@ -2158,7 +2268,7 @@ function renderVerify() {
   const el = $('#verifyBox'); if (!el) return;
   if (!invoice) { el.style.display = 'none'; return; }
   el.style.display = '';
-  if (invoice.cloud) { el.classList.add('trk-host'); el.innerHTML = trackerHTML(invoice.no, liveStatus || { status: invoice.status }); return; }
+  if (invoice.cloud) { el.classList.add('trk-host'); el.innerHTML = trackerHTML(invoice.no, liveStatus || { status: invoice.status }); renderPushUI(); return; }
   const st = invoice.status || (invoice.pay ? 'Pending' : 'Not paid');
   const sync = sheetOn() ? (outbox.some(x => x.id === invoice.no) ? (invoice.sync === 'failed' ? 'failed' : 'pending') : 'saved') : 'off';
   const canCheck = sheetOn() && invoice.pay && invoice.pay.method !== 'cash' && sync === 'saved';
@@ -2238,12 +2348,17 @@ function bindMagnetic() {
 function fly(from) {
   try { if (navigator.vibrate && !fine) navigator.vibrate(12); } catch (e) { /* */ }
   if (!$('#fab')) { burst(from, 10); return; }
-  const target = (!$('#fab').classList.contains('hide') && $('#fab .bag')) || $('#cartBtn');
-  const bump = () => { const f = $('#fab'); f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); };
+  const shown = (el) => !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  const target = [$('#tabbar [data-tab="cart"]'), !$('#fab').classList.contains('hide') && $('#fab .bag'), $('#cartBtn')].find(shown);
+  const bump = () => { const f = target && target.closest('[data-tab]') ? target : $('#fab'); f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); };
   if (reduce || !from || !from.getBoundingClientRect || !document.body.animate || !target) return bump();
   const a = from.getBoundingClientRect(), b = target.getBoundingClientRect();
+  const src = from.closest && (from.closest('.prod') || from.closest('.qv-grid')), pic = src && $('.art > svg, .qv-art > svg', src);
+  const R = pic ? 23 : 13;
   const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, dx = b.left + b.width / 2 - x0, dy = b.top + b.height / 2 - y0;
-  const d = document.createElement('div'); d.className = 'fly'; d.style.left = (x0 - 13) + 'px'; d.style.top = (y0 - 13) + 'px';
+  const d = document.createElement('div'); d.className = 'fly' + (pic ? ' pic' : ''); d.style.left = (x0 - R) + 'px'; d.style.top = (y0 - R) + 'px';
+  const ph = src && $('img.ph.ok', src);
+  if (pic) d.innerHTML = ph ? `<img src="${esc(ph.currentSrc || ph.src)}" alt="">` : pic.outerHTML;
   document.body.appendChild(d);
   d.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 1 }, { transform: `translate(${dx * .45}px, ${dy * .45 - 140}px) scale(1.25)`, opacity: 1, offset: .5 },
     { transform: `translate(${dx}px, ${dy}px) scale(.35)`, opacity: .3 }], { duration: 850, easing: 'cubic-bezier(.45,0,.25,1)' }).onfinish = () => { d.remove(); bump(); };
@@ -2345,6 +2460,7 @@ function initThreads() {
     col = c; R.forEach(r => { r.g = `rgb(${col})`; });
   };
   const draw = () => {
+    if (!W || !H) return;                         // a hidden frame (admin preview) has no size yet
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     const seg = W < 700 ? 18 : 28, n = Math.ceil(W / seg) + 1;
     for (const r of R) {
@@ -2389,9 +2505,10 @@ function initThreads() {
     }, { passive: true });
   }
   const wake = () => { if (!raf && run && !scrolling && !reduce) raf = requestAnimationFrame(tick); };
+  threadsWake = wake;
   const tick = (now) => {
     raf = 0;
-    if (!run || scrolling) return;
+    if (!run || scrolling || root.classList.contains('calm')) return;
     const step = P.a > .05 && !LITE ? 0 : 33;            // 30 fps at rest and on phones, full rate while you play with it
     if (step && now - last < step) { raf = requestAnimationFrame(tick); return; }
     const k = last ? Math.min(3, (now - last) / 16.7) : 1; last = now;
@@ -2537,6 +2654,7 @@ function trackerHTML(no, st) {
     <ol class="trk-steps">${['tr_s1', 'tr_s2', 'tr_s3', 'tr_s4'].map((k, i) => `<li class="${i < lvl ? 'done' : i === lvl ? (bad ? 'bad' : 'active') : ''}"><i>${i < lvl ? '✓' : dg(i + 1)}</i><span>${label(k, i)}</span></li>`).join('')}</ol>
     ${money2}
     <p class="trk-live">${bad ? t('tr_problem') : `<span class="pulse"></span>${t('tr_live')}`}</p>
+    ${s === 'Delivered' || !bad ? `<div class="trk-acts">${s === 'Delivered' ? reviewBtn(no, ((PAGE === 'invoice' && invoice && invoice.buyer) || buyer).phone, ((PAGE === 'invoice' && invoice && invoice.buyer) || buyer).name) : pushBtn(no)}</div>` : ''}
   </div>`;
 }
 function watchStatus(no, cb) {
@@ -2593,7 +2711,7 @@ function startTrack(no) {
   history.replaceState(null, '', trackState.no ? '?id=' + encodeURIComponent(trackState.no) : location.pathname);
   renderTrack();
   if (!trackState.no || !fbMod) return;
-  watchStatus(trackState.no, st => { trackState.st = st; const r = $('#trackRes'); if (r) r.innerHTML = st ? trackerHTML(trackState.no, st) : `<div class="trk-off glass"><p>${t('not_found')}</p></div>`; });
+  watchStatus(trackState.no, st => { trackState.st = st; const r = $('#trackRes'); if (r) r.innerHTML = st ? trackerHTML(trackState.no, st) : `<div class="trk-off glass"><p>${t('not_found')}</p></div>`; renderPushUI(); if (st) linkOrderPush(trackState.no); });
 }
 function bindTrack() {
   const host = $('#trackBox'); if (!host) return;
@@ -2667,7 +2785,7 @@ function accOrderCard(o) {
     <div class="aord-prog" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</div>
     <footer><div><small>${t('grand')}</small><b>${money(o.grand)}</b></div>
       <div class="acts"><a class="btn btn-glass btn-sm" href="track.html?id=${encodeURIComponent(o.id)}">${ICON.shield}<span>${t('acc_track')}</span></a>
-      <button class="btn btn-gold btn-sm" type="button" data-open-inv="${esc(o.id)}">${ICON.doc || ICON.download}<span>${t('acc_invoice')}</span></button></div></footer>
+      <button class="btn btn-gold btn-sm" type="button" data-open-inv="${esc(o.id)}">${ICON.doc || ICON.download}<span>${t('acc_invoice')}</span></button>${st === 'Delivered' ? reviewBtn(o.id, (o.customer || {}).phone, (o.customer || {}).name) : ''}</div></footer>
   </article>`;
 }
 function renderAccount() {
@@ -2710,6 +2828,7 @@ function renderAccount() {
       <div class="acc-acts">${fbMod.isAdmin(user) ? `<a class="btn btn-glass btn-sm" href="admin.html">${ICON.shield}<span>${t('acc_admin')}</span></a>` : ''}<button class="btn btn-glass btn-sm" type="button" data-logout>${ICON.logout}<span>${t('acc_logout')}</span></button></div>
     </div>
     ${!user.emailVerified && (user.providerData[0] || {}).providerId === 'password' ? `<div class="acc-verify glass">${ICON.mail}<span>${t('acc_verify')}</span><button class="btn btn-glass btn-sm" type="button" data-resend>${t('acc_resend')}</button></div>` : ''}
+    <div class="acc-push glass" id="accPush" ${pushReady() ? '' : 'hidden'}><span class="ic">${ICON.bell}</span><div><b>${t('pu_acc_t')}</b><small>${t('pu_acc_d')}</small></div><button class="btn btn-glass btn-sm pu-acc ${pushOn() ? 'on' : ''}" type="button" data-push=""><span>${t(pushOn() ? 'pu_turn_off' : 'pu_turn_on')}</span></button></div>
     <div class="acc-stats">${[['acc_s_orders', dg(list.length), ICON.box], ['acc_s_spent', money(spent), ICON.coins], ['acc_s_active', dg(active), ICON.truck], ['acc_s_wish', dg(wish.size), ICON.heart]]
       .map(([k, v, ic], i) => `<div class="astat glass" style="animation-delay:${i * .07}s"><span class="ic">${ic}</span><small>${t(k)}</small><b>${v}</b></div>`).join('')}</div>
     <div class="acc-tabs glass" role="tablist">${['orders', 'wish', 'profile'].map(k => `<button type="button" role="tab" data-atab="${k}" aria-selected="${tab === k}">${t('acc_t_' + k)}${k === 'orders' && list.length ? ` <em>${dg(list.length)}</em>` : k === 'wish' && wish.size ? ` <em>${dg(wish.size)}</em>` : ''}</button>`).join('')}</div>
@@ -2813,7 +2932,8 @@ function loadFirebase() {
       if (PAGE === 'pay' && lockState && Date.now() - lockState.at < 20000 && CARATS.some(k => before[k] !== official[k])) ensureLock(true);
       rerenderRates();
     });
-    m.onSettings(st => { if (!st) return; applySettings(st); rerenderRates(); renderChrome(); renderPayCards(); renderCatShow(); });
+    m.onSettings(st => { if (!st) return; applySettings(previewSt ? Object.assign({}, st, previewSt) : st, !!previewSt); rerenderRates(); renderChrome(); renderPayCards(); renderCatShow(); renderV12(); });
+    if (PAGE === 'home' && m.onReviews) m.onReviews(list => { reviews = list; renderReviews(); });
     m.onAuth(u => onUserChange(u && !u.isAnonymous ? u : null));
     m.onProducts(list => {
       if (!list || !list.length) return;
@@ -2832,7 +2952,436 @@ function loadFirebase() {
     });
     return m;
   }).catch(err => { console.warn('fb.js not loaded', err); return null; })
-    .then(m => { fbReadyDone = true; if (PAGE === 'account') renderAccount(); if (PAGE === 'track') { if (trackState.no) startTrack(trackState.no); else renderTrack(); } watchInvoice(); return m; });
+    .then(m => { fbReadyDone = true; if (PAGE === 'account') { renderAccount(); renderPushUI(); } if (PAGE === 'track') { if (trackState.no) startTrack(trackState.no); else renderTrack(); } watchInvoice(); return m; });
+}
+
+/* =====================================================================
+   v12 — search, mega menu, drawer, quick row, home order, offer, festival,
+   shop hours, social links, reviews, notifications, admin live preview
+   ===================================================================== */
+const enDigits = (s) => String(s == null ? '' : s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+const normQ = (s) => enDigits(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+const S_ALIAS = {
+  necklace: 'necklace har haar mala choker set নেকলেস হার মালা চোকার সেট', earrings: 'earring earrings dul kaner jhumka jhumki tops stud কানের দুল ঝুমকা টপ',
+  bangles: 'bangle bangles churi chudi bala kangan চুড়ি বালা', ring: 'ring rings angti anti আংটি', chain: 'chain chen চেইন',
+  pendant: 'pendant locket loket লকেট', nosepin: 'nosepin nose pin nakful nath নাকফুল নথ', bracelet: 'bracelet breslet kankan ব্রেসলেট কাঁকন',
+  tryon: 'try on tryon mirror camera ayna পরে দেখুন আয়না ক্যামেরা', size: 'size ring size bangle size map mapa মাপ সাইজ',
+  exch: 'old gold exchange sell purono bikri bodol পুরনো পুরানো সোনা বিক্রি বদল', save: 'saving savings plan scheme kisti sanchay সঞ্চয় স্কিম কিস্তি',
+  gift: 'gift present upohar উপহার গিফট', visit: 'video call visit appointment dokan ভিডিও কল দোকান সাক্ষাৎ', conv: 'convert converter gram bhori vori ana rati ওজন গ্রাম ভরি আনা রতি',
+  cmp: 'compare tulona তুলনা', home: 'home হোম', shop: 'shop all jewellery collection শপ সব গহনা', services: 'services seba সেবা',
+  calc: 'calculator price estimate hisab custom order হিসাব দাম অর্ডারে তৈরি', track: 'order track status amar order আমার অর্ডার ট্র্যাক',
+  about: 'about history amader আমাদের কথা পরিচিতি', contact: 'contact phone address map whatsapp jogajog যোগাযোগ ফোন ঠিকানা', account: 'account login profile wishlist অ্যাকাউন্ট লগইন পছন্দ', cart: 'cart bag কার্ট ব্যাগ'
+};
+const RATE_Q = /(^|\s)(rate|rates|dor|dam|price|bajus|vori|bhori|22k?|21k?|18k?|carat|karat|দর|দাম|বাজুস|ভরি|ক্যারেট)(\s|$)/;
+const NAV_IC = { home: 'home', shop: 'ring', services: 'spark', calc: 'calc', track: 'truck', about: 'gem', contact: 'phone', account: 'user', cart: 'cart' };
+
+function srchItems() {
+  const L = (k) => (I18N.bn[k] || '') + ' ' + (I18N.en[k] || '');
+  const vis = catalog.filter(p => !p.hidden), items = [];
+  vis.forEach(p => items.push({ g: 'prod', v: p.id, p, title: pName(p), sub: `${t('cat_' + p.cat)} · ${t(p.kt)} · ${weightText(p.w)}`,
+    hay: normQ([p.name.bn, p.name.en, L('cat_' + p.cat), S_ALIAS[p.cat], L(p.kt), ktLabel(p.kt), p.badge ? L('b_' + p.badge) : ''].join(' ')), name: normQ(p.name.bn + ' ' + p.name.en) }));
+  CATS.forEach(c => items.push({ g: 'cat', v: c, title: t('cat_' + c), sub: t('cat_items', { n: dg(vis.filter(p => p.cat === c).length) }), hay: normQ(L('cat_' + c) + ' ' + S_ALIAS[c]), name: normQ(L('cat_' + c)) }));
+  TOOLS.forEach(k => items.push({ g: 'tool', v: k, title: t('t_' + k), sub: t('d_' + k), hay: normQ(L('t_' + k) + ' ' + L('s_' + k) + ' ' + S_ALIAS[k]), name: normQ(L('t_' + k) + ' ' + L('s_' + k)) }));
+  [...NAV, ['account', 'account.html'], ['cart', 'cart.html']].forEach(([k, h]) => items.push({ g: 'page', v: h, k, title: t('nav_' + k), sub: t('nav_' + k + '_en'), hay: normQ(L('nav_' + k) + ' ' + (S_ALIAS[k] || '')), name: normQ(L('nav_' + k)) }));
+  return items;
+}
+function srchRun(q) {
+  const n = normQ(q); if (!n) return null;
+  const toks = n.split(' '), res = { q: n, rate: RATE_Q.test(n), prod: [], cat: [], tool: [], page: [] };
+  srchItems().forEach(it => {
+    if (!toks.every(tk => it.hay.includes(tk))) return;
+    it.s = (it.name.startsWith(n) ? 4 : 0) + (it.name.includes(n) ? 2 : 0) + toks.filter(tk => it.name.includes(tk)).length;
+    res[it.g].push(it);
+  });
+  ['prod', 'cat', 'tool', 'page'].forEach(g => res[g].sort((a, b) => b.s - a.s));
+  res.prodN = res.prod.length;
+  res.prod = res.prod.slice(0, 6); res.cat = res.cat.slice(0, 4); res.tool = res.tool.slice(0, 4); res.page = res.page.slice(0, 3);
+  return res;
+}
+function hl(txt, q) {
+  const s = esc(txt), toks = normQ(q).split(' ').filter(x => x.length > 0);
+  for (const tk of toks) { const i = enDigits(s).toLowerCase().indexOf(tk); if (i >= 0) return s.slice(0, i) + '<mark>' + s.slice(i, i + tk.length) + '</mark>' + s.slice(i + tk.length); }
+  return s;
+}
+let srchSel = 0, srchRec = null;
+function openSearch(q0) {
+  $('#drawer') && $('#drawer').classList.remove('open');
+  let d = $('#srchDlg');
+  if (!d) {
+    document.body.insertAdjacentHTML('beforeend', `<dialog class="dlg srch-dlg top-sheet" id="srchDlg"><div class="dlg-in glass srch-in">
+      <div class="srch-bar">${ICON.search}<input id="srchIn" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="tbtn srch-mic" type="button" id="srchMic" hidden>${ICON.mic}</button><button class="tbtn" type="button" data-close-dlg>${ICON.x}</button></div>
+      <div class="srch-body" id="srchBody"></div><div class="srch-foot" id="srchFoot"></div></div></dialog>`);
+    d = $('#srchDlg');
+    const inp = $('#srchIn');
+    inp.addEventListener('input', () => { srchSel = 0; renderSearch(); });
+    inp.addEventListener('keydown', e => {
+      const its = $$('.sr-it', d);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); if (!its.length) return;
+        srchSel = (srchSel + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length;
+        its.forEach((x, i) => x.classList.toggle('on', i === srchSel)); its[srchSel].scrollIntoView({ block: 'nearest' });
+      }
+      if (e.key === 'Enter') { e.preventDefault(); const it = its[srchSel] || its[0]; if (it) it.click(); }
+    });
+    d.addEventListener('click', e => {
+      const it = e.target.closest('[data-sr]'); if (it) { e.preventDefault(); srchPick(it.dataset.sr, it.dataset.v); return; }
+      const ch = e.target.closest('[data-sq]'); if (ch) { inp.value = ch.dataset.sq; srchSel = 0; renderSearch(); inp.focus(); return; }
+      if (e.target.closest('[data-sclear]')) { LS.set('mj_srch', []); renderSearch(); }
+    });
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) { $('#srchMic').hidden = false; $('#srchMic').addEventListener('click', () => srchVoice(SR)); }
+    d.addEventListener('close', () => { try { srchRec && srchRec.abort(); } catch (x) { /* */ } });
+  }
+  const inp = $('#srchIn');
+  inp.setAttribute('aria-label', t('srch')); inp.placeholder = t('srch_ph'); $('#srchMic').setAttribute('aria-label', t('srch_voice'));
+  if (q0 != null) inp.value = q0;
+  srchSel = 0; renderSearch();
+  openDlg(d);
+  setTimeout(() => { inp.focus(); if (inp.value) inp.select(); }, 40);
+}
+function renderSearch() {
+  const body = $('#srchBody'); if (!body) return;
+  const q = $('#srchIn').value, r = srchRun(q);
+  const row = (g, v, ic, title, sub, end) => `<button class="sr-it" type="button" data-sr="${g}" data-v="${esc(v)}"><span class="sr-ic">${ic}</span><span class="sr-tx"><b>${hl(title, q)}</b><small>${esc(sub)}</small></span>${end || ICON.arrow}</button>`;
+  const grp = (k, html) => html ? `<div class="sr-h"><span>${t(k)}</span></div>${html}` : '';
+  if (!r) {
+    const rec = LS.get('mj_srch', []);
+    const pop = [...CATS.slice(0, 6).map(c => t('cat_' + c)), t('b_bridal'), t('q_rates')];
+    body.innerHTML = (rec.length ? `<div class="sr-h"><span>${t('srch_recent')}</span><button type="button" class="sr-clear" data-sclear>${t('srch_clear')}</button></div><div class="sr-chips">${rec.map(x => `<button type="button" class="sr-chip" data-sq="${esc(x)}">${ICON.clock}<span>${esc(x)}</span></button>`).join('')}</div>` : '')
+      + `<div class="sr-h"><span>${t('srch_pop')}</span></div><div class="sr-chips">${pop.map(x => `<button type="button" class="sr-chip" data-sq="${esc(x)}"><span>${esc(x)}</span></button>`).join('')}</div>`
+      + `<div class="sr-h"><span>${t('srch_g_tool')}</span></div><div class="sr-tools">${TOOLS.map(k => `<button type="button" class="sr-tool" data-sr="tool" data-v="${k}"><i>${ICON['t_' + k]}</i><span>${t('s_' + k)}</span></button>`).join('')}</div>`;
+  } else {
+    const vis = catalog.filter(p => !p.hidden);
+    const rate = r.rate ? `<a class="sr-rate" href="index.html#rates" data-sr="rate" data-v="rates">${CARATS.map(k => `<span><small>${ktLabel(k)}</small><b>${money(rateOf(k))}</b></span>`).join('')}</a>` : '';
+    const prods = r.prod.map(it => { const p = it.p; return `<button class="sr-it sr-p" type="button" data-sr="prod" data-v="${p.id}"><span class="sr-th">${art(p.cat, p.gem)}${photo(p, 360)}</span><span class="sr-tx"><b>${hl(it.title, q)}</b><small>${esc(it.sub)}</small></span><b class="sr-pr">${money(estimate(p).total)}</b></button>`; }).join('');
+    const more = r.prodN > r.prod.length || r.cat.length ? `<button class="sr-it sr-more" type="button" data-sr="shopq" data-v="${esc(q.trim())}"><span class="sr-ic">${ICON.ring}</span><span class="sr-tx"><b>${t('srch_all', { q: esc(q.trim()) })}</b></span>${ICON.arrow}</button>` : '';
+    const html = grp('srch_g_rate', rate) + grp('srch_g_prod', prods + (r.prod.length ? more : ''))
+      + grp('srch_g_cat', r.cat.map(it => { const s = vis.find(p => p.cat === it.v) || { gem: 'diamond' }; return row('cat', it.v, `<span class="sr-th sm">${art(it.v, s.gem)}</span>`, it.title, it.sub); }).join(''))
+      + grp('srch_g_tool', r.tool.map(it => row('tool', it.v, ICON['t_' + it.v], it.title, it.sub)).join(''))
+      + grp('srch_g_page', r.page.map(it => row('page', it.v, ICON[NAV_IC[it.k]] || ICON.doc, it.title, it.sub)).join(''));
+    body.innerHTML = html || `<div class="sr-none"><p>${t('srch_none', { q: esc(q.trim()) })}</p><a class="btn btn-wa btn-sm" href="${waLink(t('wa_hi') + '\n' + q.trim())}" target="_blank" rel="noopener">${ICON.wa}<span>${t('srch_ask')}</span></a></div>`;
+    const first = $('.sr-it', body); if (first) first.classList.add('on');
+  }
+  $('#srchFoot').textContent = fine ? t('srch_hint') : '';
+}
+function srchPick(g, v) {
+  const q = ($('#srchIn').value || '').trim();
+  if (q && g !== 'rate') { const rec = LS.get('mj_srch', []).filter(x => x !== q); rec.unshift(q); LS.set('mj_srch', rec.slice(0, 6)); }
+  closeDlg($('#srchDlg'));
+  setTimeout(() => {
+    if (g === 'prod') openQV(v);
+    else if (g === 'tool') openTool(v);
+    else if (g === 'cat') { if (PAGE === 'shop') { shopState.cat = v; renderShop(); const s = $('#shopGrid'); if (s) s.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } else go('shop.html#' + v); }
+    else if (g === 'shopq') { if (PAGE === 'shop') { shopState.q = v; const si = $('#search'); if (si) si.value = v; renderShop(); } else go('shop.html?q=' + encodeURIComponent(v)); }
+    else if (g === 'rate') { if (PAGE === 'home' && $('#rates')) $('#rates').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); else go('index.html#rates'); }
+    else if (g === 'page') { if ((location.pathname.split('/').pop() || 'index.html') !== v) go(v); }
+  }, reduce ? 0 : 180);
+}
+function srchVoice(SR) {
+  const mic = $('#srchMic'), inp = $('#srchIn');
+  if (mic.classList.contains('on')) { try { srchRec && srchRec.stop(); } catch (e) { /* */ } return; }
+  const r = new SR(); srchRec = r; r.lang = lang === 'bn' ? 'bn-BD' : 'en-US'; r.interimResults = true; r.maxAlternatives = 1;
+  mic.classList.add('on'); inp.placeholder = t('srch_listen');
+  r.onresult = e => { inp.value = [...e.results].map(x => x[0].transcript).join(' '); srchSel = 0; renderSearch(); };
+  r.onerror = r.onend = () => { mic.classList.remove('on'); inp.placeholder = t('srch_ph'); };
+  try { r.start(); } catch (e) { mic.classList.remove('on'); inp.placeholder = t('srch_ph'); }
+}
+
+/* ---------- desktop mega menus + phone drawer ---------- */
+function megaShop() {
+  const vis = catalog.filter(p => !p.hidden);
+  return `<div class="mg-grid"><div class="mg-cats">${CATS.map(c => { const s = vis.find(p => p.cat === c) || { gem: 'diamond' }; return `<a class="mg-c" href="shop.html#${c}"><span class="mg-art">${art(c, s.gem)}</span><b>${t('cat_' + c)}</b><small>${t('cat_items', { n: dg(vis.filter(p => p.cat === c).length) })}</small></a>`; }).join('')}</div>
+    <div class="mg-side"><h6>${t('mg_bud')}</h6>${BUDGETS.map(([k]) => `<a class="mg-l" href="shop.html?bud=${k}">${t('bud_' + k)}</a>`).join('')}
+      <h6>${t('mg_col')}</h6>${['new', 'best', 'bridal'].map(b => `<a class="mg-l" href="shop.html?badge=${b}">${t('b_' + b)}</a>`).join('')}
+      <a class="mg-rate" href="index.html#rates"><small>${t('mg_rate')}</small><b>${money(rateOf('k22'))}</b><span>${t('mg_rate_go')}${ICON.arrow}</span></a></div></div>`;
+}
+function megaSrv() {
+  return `<div class="mg-tools">${TOOLS.map(k => `<button type="button" class="mg-t" data-tool="${k}"><span class="mg-ic">${ICON['t_' + k]}</span><span><b>${t('t_' + k)}</b><small>${t('d_' + k)}</small></span></button>`).join('')}</div>
+    <a class="mg-all" href="services.html">${t('mg_srv_all')}${ICON.arrow}</a>`;
+}
+function renderNav() {
+  const nav = $('#navlinks'); if (!nav) return;
+  // menus are filled the first time they open (and again only when language, catalogue or rate change)
+  nav.innerHTML = NAV.map(([k, h]) => {
+    const a = `<a class="nl ${PAGE === k ? 'active' : ''}" href="${h}" ${PAGE === k ? 'aria-current="page"' : ''}>${t('nav_' + k)}${k === 'shop' || k === 'services' ? `<i class="nl-c">${ICON.chev}</i>` : ''}</a>`;
+    return k === 'shop' ? `<div class="nv">${a}<div class="mega glass" data-mega="shop"></div></div>` : k === 'services' ? `<div class="nv">${a}<div class="mega glass sm" data-mega="srv"></div></div>` : a;
+  }).join('');
+  if (!nav._mg) { nav._mg = true; const fill = (e) => { const v = e.target.closest && e.target.closest('.nv'); if (v) fillMega($('.mega', v)); }; nav.addEventListener('pointerover', fill); nav.addEventListener('focusin', fill); }
+  const dl = $('#drawerLinks');
+  if (dl) dl.innerHTML = [...NAV, ['account', 'account.html']].map(([k, h]) => `<a class="dl ${PAGE === k ? 'active' : ''}" href="${h}"><i>${ICON[NAV_IC[k]] || ICON.doc}</i><span>${t('nav_' + k)}</span></a>`).join('');
+  [['dhPages', 'd_pages'], ['dhCats', 'd_cats'], ['dhTools', 'd_tools'], ['dSearchTxt', 'srch_ph']].forEach(([id, k]) => { const el = $('#' + id); if (el) el.textContent = t(k); });
+  $$('[data-search]').forEach(b => b.setAttribute('aria-label', t('srch')));
+  if ($('#drawer') && $('#drawer').classList.contains('open')) fillDrawer();
+}
+const menuKey = () => lang + '|' + catalog.length + '|' + rateOf('k22');
+function fillMega(m) {
+  if (!m || m.dataset.k === menuKey()) return;
+  m.dataset.k = menuKey(); m.innerHTML = m.dataset.mega === 'shop' ? megaShop() : megaSrv();
+}
+function fillDrawer() {
+  const dc = $('#drawerCats'), dt = $('#drawerTools'); if (!dc || dc.dataset.k === menuKey()) return;
+  dc.dataset.k = menuKey();
+  const vis = catalog.filter(p => !p.hidden);
+  dc.innerHTML = CATS.map(c => { const s = vis.find(p => p.cat === c) || { gem: 'diamond' }; return `<a class="d-cat" href="shop.html#${c}"><span>${art(c, s.gem)}</span><small>${t('cat_' + c)}</small></a>`; }).join('');
+  if (dt) dt.innerHTML = TOOLS.map(k => `<button type="button" class="d-tool" data-tool="${k}"><i>${ICON['t_' + k]}</i><small>${t('s_' + k)}</small></button>`).join('');
+}
+
+/* ---------- home: quick row, offer, festival, section order ---------- */
+function renderQuick() {
+  const el = $('#quick'); if (!el) return;
+  const Q = [['rates', 'coins', '#rates'], ['new', 'spark', 'shop.html?badge=new'], ['bridal', 'gem', 'shop.html?badge=bridal'], ['tryon', 't_tryon'], ['size', 't_size'], ['exch', 't_exch'], ['gift', 't_gift'], ['custom', 'edit', 'calculator.html']];
+  el.setAttribute('aria-label', t('q_aria'));
+  el.innerHTML = Q.map(([k, ic, h], i) => { const inner = `<span class="qk-o"><span class="qk-i">${ICON[ic]}</span></span><b>${t('q_' + k)}</b>`; return h ? `<a class="qk" href="${h}" style="--i:${i}">${inner}</a>` : `<button class="qk" type="button" data-tool="${k}" style="--i:${i}">${inner}</button>`; }).join('');
+}
+const dhakaDate = (ms) => new Date(ms + 6 * 36e5).toISOString().slice(0, 10);
+function offerLeft() {
+  const o = CONFIG.offer; if (!o || !o.end) return '';
+  const ms = o.end - Date.now(); if (ms <= 0) return '';
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+  return d ? t('of_left', { d: dg(d), h: dg(h) }) : t('of_left_h', { h: dg(h), m: dg(m) });
+}
+function renderOffer() {
+  const el = $('#offerBand'); if (!el) return;
+  const o = CONFIG.offer; el.hidden = !o; if (!o) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="offer-band glass"><span class="ob-tag">${ICON.spark}<span>${t('of_k')}</span></span>
+    <div class="ob-main"><h3>${esc(o[lang] || o.bn || o.en || t('of_title'))}</h3><p>${t('of_mk', { a: pct(CONFIG.baseMaking), b: pct(o.making) })}${o.end ? ' · ' + t('of_until', { d: fdate(dhakaDate(o.end)) }) : ''}</p></div>
+    ${o.end ? `<span class="ob-left" id="obLeft">${ICON.clock}<span>${offerLeft()}</span></span>` : ''}
+    <a class="btn btn-gold btn-sm" href="shop.html">${t('of_go')}${ICON.arrow}</a></div>`;
+}
+const FEST_ART = {
+  eid: '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M18.5 4.2a11.8 11.8 0 1 0 9.2 17.1A9.6 9.6 0 1 1 18.5 4.2z"/><path d="M23.6 7.2l1 2.6 2.7.2-2.1 1.7.7 2.7-2.3-1.5-2.3 1.5.7-2.7-2.1-1.7 2.7-.2z"/></svg>',
+  puja: '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 5.5c3 3.4 4 7 3 10.7-.7 2.4-1.8 4-3 5.3-1.2-1.3-2.3-2.9-3-5.3-1-3.7 0-7.3 3-10.7z"/><path d="M4.8 12.2c4 .3 7 2.3 8.4 5.8.6 1.5.8 3 .7 4.6-2.7-.3-5-1.4-6.7-3.6-1.4-1.8-2.2-4.1-2.4-6.8zM27.2 12.2c-.2 2.7-1 5-2.4 6.8-1.7 2.2-4 3.3-6.7 3.6-.1-1.6.1-3.1.7-4.6 1.4-3.5 4.4-5.5 8.4-5.8z" opacity=".8"/><path d="M6 25.5h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  boishakh: '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><circle cx="16" cy="16" r="4.4"/><path d="M16 3c1.8 2.6 1.8 5.4 0 8-1.8-2.6-1.8-5.4 0-8zM16 21c1.8 2.6 1.8 5.4 0 8-1.8-2.6-1.8-5.4 0-8zM3 16c2.6-1.8 5.4-1.8 8 0-2.6 1.8-5.4 1.8-8 0zM21 16c2.6-1.8 5.4-1.8 8 0-2.6 1.8-5.4 1.8-8 0zM6.8 6.8c3.1.6 5 2.5 5.6 5.6-3.1-.6-5-2.5-5.6-5.6zM19.6 19.6c3.1.6 5 2.5 5.6 5.6-3.1-.6-5-2.5-5.6-5.6zM25.2 6.8c-.6 3.1-2.5 5-5.6 5.6.6-3.1 2.5-5 5.6-5.6zM12.4 19.6c-.6 3.1-2.5 5-5.6 5.6.6-3.1 2.5-5 5.6-5.6z" opacity=".85"/></svg>',
+  wedding: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="19.5" r="7"/><circle cx="20" cy="19.5" r="7"/><path d="M16 3.5l2.2 2.6L16 8.7l-2.2-2.6z" fill="currentColor"/></svg>',
+  victory: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="3" fill="#0f6b3a"/><circle cx="14.5" cy="16" r="5.6" fill="#e03a3e"/></svg>'
+};
+function renderFest() {
+  const el = $('#festBand'); if (!el) return;
+  const f = CONFIG.fest, T = CONFIG.festTxt || {};
+  const title = f ? (T[lang] || (f !== 'custom' ? t('fest_' + f) : '') || T.bn || T.en) : '';
+  el.hidden = !title; if (!title) { el.innerHTML = ''; return; }
+  const sub = (lang === 'bn' ? T.sbn : T.sen) || (f !== 'custom' ? t('fest_' + f + '_s') : '');
+  el.innerHTML = `<div class="fest fest-${f}"><span class="fe-art">${FEST_ART[f] || ICON.spark}</span><span class="fe-tx"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
+  festShower(f);
+}
+function festShower(f) {
+  if (reduce || PREVIEW || !document.body.animate) return;
+  try { if (sessionStorage.getItem('mj_fest') === f) return; sessionStorage.setItem('mj_fest', f); } catch (e) { return; }
+  const kind = f === 'eid' || f === 'custom' ? 'star' : f === 'newyear' || f === 'victory' ? 'conf' : 'petal';
+  const cols = f === 'victory' ? ['#0f6b3a', '#e03a3e'] : f === 'newyear' ? ['#e7c34c', '#fff1b8', '#d9344f', '#c9a227'] : f === 'puja' ? ['#ff8a3d', '#ffd166', '#e0394f'] : f === 'wedding' ? ['#d9344f', '#ff9db0', '#fff1b8'] : ['#e7c34c', '#fff1b8'];
+  const n = LITE ? 9 : 18;
+  setTimeout(() => {
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i'); p.className = 'fp ' + kind; p.style.left = (Math.random() * 100) + 'vw';
+      p.style.setProperty('--c', cols[i % cols.length]); if (kind === 'star') p.textContent = '✦';
+      document.body.appendChild(p);
+      const dx = (Math.random() - .5) * 140, rot = (Math.random() - .5) * 540, dur = 2600 + Math.random() * 1800;
+      p.animate([{ transform: 'translate3d(0,0,0) rotate(0deg)', opacity: 0 }, { opacity: 1, offset: .12 }, { transform: `translate3d(${dx}px, ${innerHeight * .9}px, 0) rotate(${rot}deg)`, opacity: 0 }],
+        { duration: dur, delay: Math.random() * 900, easing: 'cubic-bezier(.3,.5,.5,1)', fill: 'both' }).onfinish = () => p.remove();
+    }
+  }, 700);
+}
+function applyHomeOrder() {
+  if (PAGE !== 'home') return;
+  const main = $('#main'), anchor = $('#quickSec'); if (!main || !anchor) return;
+  const H = CONFIG.home || {}, hide = H.hide || [];
+  const order = (H.order || []).concat(HOME_SECS).filter((k, i, a) => a.indexOf(k) === i);
+  let ref = anchor;
+  order.forEach(k => { const s = $(`[data-sec="${k}"]`, main); if (!s) return; if (ref.nextElementSibling !== s) ref.after(s); ref = s; s.classList.toggle('sec-off', hide.includes(k)); });
+}
+
+/* ---------- shop hours + social links ---------- */
+const DAY_BN = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'], DAY_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const hmins = (s) => { const [h, m] = String(s).split(':').map(Number); return h * 60 + (m || 0); };
+function clockLabel(mins, at) {
+  const h = Math.floor(mins / 60) % 24, m = mins % 60, h12 = h % 12 || 12;
+  if (lang !== 'bn') return `${h12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'am' : 'pm'}`;
+  const part = h < 4 ? 'রাত' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকাল' : h < 20 ? 'সন্ধ্যা' : 'রাত';
+  return `${part} ${dg(h12)}${m ? ':' + dg(String(m).padStart(2, '0')) : ''}${at ? 'টায়' : 'টা'}`;
+}
+function dhakaNow() { const n = new Date(); return new Date(n.getTime() + (n.getTimezoneOffset() + 360) * 60000); }
+function shopStatus() {
+  const H = CONFIG.hours, d = dhakaNow(), now = d.getHours() * 60 + d.getMinutes(), o = hmins(H.open), c = hmins(H.close), day = d.getDay();
+  const works = (x) => H.off !== x;
+  if (works(day) && now >= o && now < c) return { open: true, txt: t('h_open'), sub: t('h_closes', { t: clockLabel(c, true) }) };
+  let add = works(day) && now < o ? 0 : 1; while (add < 7 && !works((day + add) % 7)) add++;
+  const when = add === 0 ? '' : add === 1 ? t('h_tomorrow') + ' ' : (lang === 'bn' ? DAY_BN : DAY_EN)[(day + add) % 7] + ' ';
+  return { open: false, txt: t('h_closed'), sub: t('h_opens', { t: when + clockLabel(o, true) }) };
+}
+function hoursLine() {
+  const H = CONFIG.hours;
+  return t('h_daily', { a: clockLabel(hmins(H.open)), b: clockLabel(hmins(H.close)) }) + (H.off >= 0 ? ' · ' + t('h_off', { d: (lang === 'bn' ? DAY_BN : DAY_EN)[H.off] }) : '');
+}
+const openNowHTML = () => { const s = shopStatus(); return `<span class="open-now ${s.open ? 'on' : 'off'}"><i></i><b>${s.txt}</b><span>${s.sub}</span></span>`; };
+const SOC = { fb: ['Facebook', 'users'], ig: ['Instagram', 'camera'], yt: ['YouTube', 'play'], tt: ['TikTok', 'music'] };
+function socialHTML() {
+  const s = CONFIG.social || {}, ks = Object.keys(SOC).filter(k => s[k]);
+  return ks.length ? `<div class="soc">${ks.map(k => `<a href="${esc(s[k])}" target="_blank" rel="noopener">${ICON[SOC[k][1]]}<span>${SOC[k][0]}</span></a>`).join('')}</div>` : '';
+}
+function renderHours() {
+  const fo = $('#footOpen'); if (fo) fo.innerHTML = openNowHTML() + `<small>${hoursLine()}</small>`;
+  const dro = $('#drawerOpen'); if (dro) dro.innerHTML = openNowHTML();
+  const fs = $('#footSoc'); if (fs) { const h = socialHTML(); fs.innerHTML = h ? `<h4>${t('soc_t')}</h4>${h}` : ''; }
+  const hb = $('#hoursBox');
+  if (hb) hb.innerHTML = `<div class="hb-l"><span class="ic">${ICON.clock}</span><div><small>${t('h_title')}</small>${openNowHTML()}<p>${hoursLine()}</p></div></div>${socialHTML() ? `<div class="hb-r"><small>${t('soc_t')}</small>${socialHTML()}</div>` : ''}`;
+}
+
+/* ---------- reviews (only orders the shop delivered; the shop approves each one) ---------- */
+let reviews = null;
+const starsHTML = (n) => `<span class="stars" aria-label="${t('rv_star_n', { n: dg(Math.round(n * 10) / 10) })}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= Math.round(n) ? 'on' : ''}">${ICON.star}</i>`).join('')}</span>`;
+function renderReviews() {
+  const sec = $('#reviews'); if (!sec) return;
+  const list = (reviews || []).filter(r => r && r.approved && +r.stars >= 1 && r.text).sort((a, b) => (b.at || 0) - (a.at || 0));
+  sec.hidden = !list.length; if (!list.length) return;
+  const avg = list.reduce((s, r) => s + Math.min(5, +r.stars), 0) / list.length;
+  $('#revSum').innerHTML = `<div class="rv-avg"><b>${dg(avg.toFixed(1))}</b><span>${starsHTML(avg)}<small>${t('rv_avg', { n: dg(list.length) })}</small></span></div>`;
+  $('#revList').innerHTML = list.slice(0, 12).map((r, i) => `<article class="rv glass" style="--i:${i}"><div class="rv-top">${starsHTML(+r.stars)}<span class="rv-v">${ICON.check}<span>${t('rv_verified')}</span></span></div>
+    <p>${esc(r.text)}</p>${r.reply ? `<div class="rv-rep"><small>${t('rv_reply')}</small><span>${esc(r.reply)}</span></div>` : ''}
+    <div class="rv-by"><span class="rv-av">${esc(String(r.name || '?').trim().charAt(0).toUpperCase())}</span><b>${esc(r.name || '—')}</b>${r.at ? `<small>${fdate(dhakaDate(r.at))}</small>` : ''}</div></article>`).join('');
+}
+const reviewed = (id) => !!LS.get('mj_reviewed', {})[id];
+function openReview(id, phone, name) {
+  let d = $('#revDlg');
+  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="dlg" id="revDlg"><div class="dlg-in glass rv-dlg" id="revBody"></div></dialog>'); d = $('#revDlg'); }
+  const st = { stars: 0, busy: false };
+  const body = $('#revBody');
+  body.innerHTML = `<button class="tbtn dlg-x" type="button" data-close-dlg aria-label="${t('close')}">${ICON.x}</button>
+    <span class="rv-badge">${ICON.star}</span><h3>${t('rv_dlg_t')}</h3><p class="rv-sub">${t('rv_dlg_s', { id: `<span class="mono">${esc(id)}</span>` })}</p>
+    <div class="lbl">${t('rv_stars')}</div>
+    <div class="rv-pick" role="radiogroup" aria-label="${t('rv_stars')}">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="false" data-star="${n}" aria-label="${t('rv_star_n', { n: dg(n) })}">${ICON.star}</button>`).join('')}</div>
+    <label class="lbl" for="rvText">${t('rv_text')}</label><div class="in"><textarea id="rvText" maxlength="400" rows="3" placeholder="${esc(t('rv_text_ph'))}"></textarea></div>
+    <div class="fgrid"><div><label class="lbl" for="rvName">${t('rv_name')}</label><div class="in"><input id="rvName" maxlength="40" autocomplete="name" value="${esc(name || '')}"></div></div>
+      <div><label class="lbl" for="rvPhone">${t('rv_phone')}</label><div class="in"><input id="rvPhone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(phone || '')}"></div></div></div>
+    <p class="rv-msg" id="rvMsg" role="status"></p>
+    <button class="btn btn-gold" type="button" id="rvSend">${ICON.check}<span>${t('rv_send')}</span></button>`;
+  const paint = (n) => $$('[data-star]', body).forEach(b => { const on = +b.dataset.star <= n; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(+b.dataset.star === st.stars)); });
+  $('.rv-pick', body).addEventListener('click', e => { const b = e.target.closest('[data-star]'); if (!b) return; st.stars = +b.dataset.star; paint(st.stars); if (b.animate && !reduce) b.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.2,1.6,.4,1)' }); });
+  $('.rv-pick', body).addEventListener('pointerover', e => { const b = e.target.closest('[data-star]'); if (b && fine) paint(+b.dataset.star); });
+  $('.rv-pick', body).addEventListener('pointerleave', () => paint(st.stars));
+  const msg = (k, ok) => { const m = $('#rvMsg'); m.textContent = k ? t(k) : ''; m.className = 'rv-msg' + (ok ? ' ok' : k ? ' err' : ''); };
+  $('#rvSend').addEventListener('click', async () => {
+    if (st.busy) return;
+    const text = $('#rvText').value.trim(), nm = $('#rvName').value.trim();
+    let ph = enDigits($('#rvPhone').value).replace(/\D/g, ''); if (/^8801/.test(ph)) ph = ph.slice(2);
+    if (!st.stars) return msg('rv_err_star');
+    if (text.length < 3) return msg('rv_err_text');
+    if (!/^01[3-9]\d{8}$/.test(ph)) return msg('rv_err_phone');
+    st.busy = true; msg(''); $('#rvSend').disabled = true;
+    let r = null;
+    try { const res = await fetch('/api/review', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, phone: ph, stars: st.stars, text, name: nm, lang }) }); r = await res.json().catch(() => null); } catch (e) { r = null; }
+    st.busy = false; $('#rvSend').disabled = false;
+    if (r && r.ok) {
+      const all = LS.get('mj_reviewed', {}); all[id] = 1; LS.set('mj_reviewed', all);
+      body.innerHTML = `<button class="tbtn dlg-x" type="button" data-close-dlg aria-label="${t('close')}">${ICON.x}</button><div class="rv-done"><span class="rv-badge big">${ICON.star}</span><h3>${t('rv_done')}</h3><p>${t('rv_thanks')}</p><button class="btn btn-gold" type="button" data-close-dlg>${t('close')}</button></div>`;
+      celebrate(); $$(`[data-review="${CSS.escape(id)}"]`).forEach(b => b.remove());
+      return;
+    }
+    msg(r && r.error === 'phone' ? 'rv_err_phone' : r && (r.error === 'not_delivered' || r.error === 'not_found') ? 'rv_err_order' : r && r.error === 'dup' ? 'rv_dup' : 'rv_err');
+  });
+  openDlg(d);
+}
+const reviewBtn = (id, phone, name) => reviewed(id) ? '' : `<button class="btn btn-gold btn-sm rv-btn" type="button" data-review="${esc(id)}" data-phone="${esc(phone || '')}" data-name="${esc(name || '')}">${ICON.star}<span>${t('rv_write')}</span></button>`;
+
+/* ---------- notifications (Firebase Cloud Messaging; the shop pastes its Web Push key in admin) ---------- */
+let fbP = null;
+const pushOn = () => !!LS.get('mj_push', null);
+const pushReady = () => !!(CONFIG.vapid && !PREVIEW && 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window && /^https:|^http:\/\/localhost/.test(location.href));
+async function enablePush(order) {
+  if (!pushReady()) { toast(t('pu_unsup'), true); return false; }
+  if (Notification.permission === 'denied') { toast(t('pu_denied'), true); return false; }
+  const m = fbMod || (fbP && await fbP); if (!m || !m.enablePush) { toast(t('pu_err'), true); return false; }
+  $$('[data-push]').forEach(b => b.classList.add('busy'));
+  const r = await m.enablePush({ vapid: CONFIG.vapid, lang, order: order || null }).catch(() => null);
+  $$('[data-push]').forEach(b => b.classList.remove('busy'));
+  if (r && r.ok) { LS.set('mj_push', { token: r.token, at: Date.now() }); toast(t(order ? 'pu_order_on' : 'pu_ok')); renderPushUI(); return true; }
+  toast(t(r && r.why === 'denied' ? 'pu_denied' : r && r.why === 'unsupported' ? 'pu_unsup' : 'pu_err'), true);
+  return false;
+}
+async function disablePush() {
+  const p = LS.get('mj_push', null); LS.set('mj_push', null);
+  if (p && fbMod && fbMod.disablePush) fbMod.disablePush(p.token).catch(() => {});
+  toast(t('pu_offed')); renderPushUI();
+}
+function linkOrderPush(id) {
+  const p = LS.get('mj_push', null); if (!p || !id) return;
+  const go2 = (m) => m && m.pushAddOrder && m.pushAddOrder(p.token, id, lang).catch(() => {});
+  if (fbMod) go2(fbMod); else if (fbP) fbP.then(go2);
+}
+const pushBtn = (order) => { const on = pushOn(), show = pushReady() && !(order && on); return `<button class="pu-btn ${on && !order ? 'on' : ''}" type="button" data-push="${esc(order || '')}" ${show ? '' : 'hidden'} aria-pressed="${on}">${ICON.bell}<span>${t(order ? 'pu_order' : on ? 'pu_on' : 'pu_bell')}</span></button>`; };
+function renderPushUI() {
+  const ready = pushReady(), on = pushOn();
+  $$('[data-push]').forEach(b => {
+    b.hidden = !ready || (b.dataset.push && on && !b.classList.contains('pu-acc'));
+    b.classList.toggle('on', on && !b.dataset.push); b.setAttribute('aria-pressed', String(on));
+    const sp = $('span', b); if (sp) sp.textContent = b.classList.contains('pu-acc') ? t(on ? 'pu_turn_off' : 'pu_turn_on') : b.dataset.push ? t('pu_order') : t(on ? 'pu_on' : 'pu_bell');
+  });
+  const card = $('#accPush'); if (card) card.hidden = !ready;
+}
+
+/* ---------- admin live preview: admin.html shows this page in a frame and sends unsaved settings ---------- */
+let previewSt = null;
+function initPreview() {
+  if (!PREVIEW) return;
+  root.classList.add('preview');
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'mj-preview') return;
+    previewSt = e.data.settings || {};
+    applySettings(Object.assign({}, LS.get('mj_settings_cache', {}) || {}, previewSt), true);
+    renderAll();
+    if (e.data.focus) { const s = $(e.data.focus); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+  try { parent.postMessage({ type: 'mj-preview-ready' }, location.origin); } catch (e) { /* */ }
+}
+
+let threadsWake = () => {};
+/* ---------- phones: decorative motion rests after a few quiet seconds (saves battery), wakes on touch/scroll ---------- */
+function initCalm() {
+  if (reduce) return;
+  // hero loops pause while the hero is off screen (class on those parts only, so the rest of the page keeps its styles)
+  const hero = $('.hero'), parts = [hero, $('.strip'), $('.trust-ribbon')].filter(Boolean);
+  if (hero && 'IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => parts.forEach(p => p.classList.toggle('paused', !en.isIntersecting))), { rootMargin: '60px' }).observe(hero);
+  if (!LITE) return;
+  let tm = 0, wt = 0;
+  const arm = () => { clearTimeout(tm); tm = setTimeout(() => root.classList.add('calm'), 7000); };
+  // waking waits until the finger has stopped for a moment, so it never lands in the middle of a scroll
+  const wake = () => {
+    clearTimeout(wt);
+    if (!root.classList.contains('calm')) { arm(); return; }
+    clearTimeout(tm); wt = setTimeout(() => { root.classList.remove('calm'); threadsWake(); arm(); }, 320);
+  };
+  ['scroll', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+  arm();
+}
+
+/* ---------- quick-view zoom: hover on a computer, double-tap and drag on a phone ---------- */
+function bindZoom(a) {
+  if (!a || reduce || a._zoom) return; a._zoom = true;
+  const set = (e) => { const r = a.getBoundingClientRect(); a.style.setProperty('--zx', Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)).toFixed(1) + '%'); a.style.setProperty('--zy', Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100)).toFixed(1) + '%'); };
+  if (fine) {
+    a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { set(e); a.classList.add('zoom'); } });
+    a.addEventListener('pointermove', raf1(e => { if (a.classList.contains('zoom')) set(e); }));
+    a.addEventListener('pointerleave', () => a.classList.remove('zoom'));
+  } else {
+    let last = 0;
+    a.addEventListener('click', e => { if (e.target.closest('button')) return; const n = performance.now(); if (n - last < 330) { set(e); a.classList.toggle('zoom'); last = 0; } else last = n; });
+    a.addEventListener('pointermove', raf1(e => { if (a.classList.contains('zoom')) set(e); }));
+  }
+}
+function toastAct(msg, label, fn) {
+  const el = $('#toast'); if (!el) return;
+  el.innerHTML = `<span class="ti">✓</span><span>${esc(msg)}</span><button type="button" class="t-act">${esc(label)}</button>`; el.classList.remove('err');
+  $('.t-act', el).onclick = () => { el.classList.remove('show'); fn(); };
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(tTimer); tTimer = setTimeout(() => el.classList.remove('show'), 5200);
+}
+function renderV12() {
+  applyAccent();
+  if (PAGE === 'home') {
+    renderQuick(); renderOffer(); renderFest(); renderReviews(); applyHomeOrder();
+    const tag = $('.hero .tagline'); if (tag) tag.textContent = (CONFIG.heroTag && (CONFIG.heroTag[lang] || CONFIG.heroTag.bn || CONFIG.heroTag.en)) || t('hero_tag');
+  }
+  renderHours(); renderPushUI();
 }
 
 /* =====================================================================
@@ -2921,7 +3470,7 @@ function closeDlg(d) {
   const done = () => { d._closing = false; d.style.translate = ''; d.close ? d.close() : d.removeAttribute('open'); };
   if (reduce || !d.animate) return done();
   const cur = parseFloat(String(d.style.translate || '0 0').split(' ')[1]) || 0;
-  const a = isSheet() ? d.animate([{ translate: `0 ${cur}px` }, { translate: '0 104%' }], { duration: 240, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })
+  const a = isSheet() && !d.classList.contains('top-sheet') ? d.animate([{ translate: `0 ${cur}px` }, { translate: '0 104%' }], { duration: 240, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })
     : d.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .96 }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
   try { d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, pseudoElement: '::backdrop', fill: 'forwards' }); } catch (e) { /* */ }
   a.onfinish = () => { done(); a.cancel(); };
@@ -3038,7 +3587,11 @@ function bindGlobal() {
     const qkt = T.closest('[data-qkt]'); if (qkt) { qvState.kt = qkt.dataset.qkt; renderQV(); return; }
     const sh = T.closest('[data-share]'); if (sh) { e.preventDefault(); shareProduct(sh.dataset.share); return; }
     if (T.closest('[data-apk]')) { e.preventDefault(); $('#drawer').classList.remove('open'); openApk(); return; }
-    const tl = T.closest('[data-tool]'); if (tl) { e.preventDefault(); const o = Object.assign({}, tl.dataset); delete o.tool; if (tl.closest('#qvDlg')) closeDlg($('#qvDlg')); openTool(tl.dataset.tool, o); return; }
+    const tl = T.closest('[data-tool]'); if (tl) { e.preventDefault(); const o = Object.assign({}, tl.dataset); delete o.tool; if (tl.closest('#qvDlg')) closeDlg($('#qvDlg')); if (tl.closest('#srchDlg')) return; $('#drawer').classList.remove('open'); if (document.activeElement && document.activeElement.blur && tl.closest('.mega')) document.activeElement.blur(); openTool(tl.dataset.tool, o); return; }
+    if (T.closest('[data-search]')) { e.preventDefault(); openSearch(); return; }
+    const rvb = T.closest('[data-review]'); if (rvb) { e.preventDefault(); openReview(rvb.dataset.review, rvb.dataset.phone, rvb.dataset.name); return; }
+    const pub = T.closest('[data-push]'); if (pub) { e.preventDefault(); if (pub.classList.contains('busy')) return; if (pushOn() && !pub.dataset.push) disablePush(); else if (pushOn()) linkOrderPush(pub.dataset.push); else enablePush(pub.dataset.push || null); return; }
+    if (T.closest('[data-qrview]')) { e.preventDefault(); viewImg(CONFIG.qrImg); return; }
     const cm = T.closest('[data-cmp]'); if (cm) { e.preventDefault(); cmpToggle(cm.dataset.cmp, cm); return; }
     if (T.closest('[data-recent-clear]')) { LS.set('mj_recent', []); renderRecent(); return; }
     const tab = T.closest('#tabbar a.on'); if (tab && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
@@ -3051,14 +3604,14 @@ function bindGlobal() {
     if (T.closest('[data-close-dlg]')) { closeDialogs(); return; }
     if (T.closest('[data-lang-toggle]')) { lang = lang === 'bn' ? 'en' : 'bn'; LS.set('mj_lang', lang); renderAll(); return; }
     if (T.closest('[data-theme-toggle]')) { const n = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = n; LS.set('mj_theme', n); return; }
-    if (T.closest('[data-menu]')) { $('#drawer').classList.add('open'); return; }
+    if (T.closest('[data-menu]')) { fillDrawer(); $('#drawer').classList.add('open'); return; }
     if (T.closest('[data-close-menu]')) { $('#drawer').classList.remove('open'); return; }
     const wa = T.closest('button[data-wa]'); if (wa) { openWA(t('wa_hi')); return; }
     const a = T.closest('a[href]');
     if (a && !a.target && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       const href = a.getAttribute('href');
-      if (/^[\w-]+\.html(#.*)?$/.test(href)) {
-        const [file] = href.split('#'); const here = location.pathname.split('/').pop() || 'index.html';
+      if (/^[\w-]+\.html([?#].*)?$/.test(href)) {
+        const [file] = href.split('#'); const here = (location.pathname.split('/').pop() || 'index.html') + location.search;
         if (file !== here && a.closest('#tabbar')) {
           const from = TABS.findIndex(x => x[0] === TAB_OF[PAGE]), to = TABS.findIndex(x => x[1] === file);
           if (from >= 0 && to >= 0) try { sessionStorage.setItem('mj_vt', to > from ? 'fwd' : 'back'); if (navigator.vibrate) navigator.vibrate(8); } catch (x) { /* */ }
@@ -3070,6 +3623,8 @@ function bindGlobal() {
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') $('#drawer').classList.remove('open');
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
+    if (!$('dialog[open]') && ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')))) { e.preventDefault(); openSearch(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.art[data-qv]')) { e.preventDefault(); openQV(e.target.dataset.qv); }
   });
   $$('dialog.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d) closeDialogs(); }));
@@ -3098,13 +3653,14 @@ function renderAll() {
   if (PAGE === 'contact') renderContactOptions();
   if ($('#qvDlg') && $('#qvDlg').open) renderQV();
   renderIntlPanel();
+  renderV12();
 }
 
 window.MJ = window.MJ || {};
 Object.defineProperties(window.MJ, Object.getOwnPropertyDescriptors({
   $, $$, t, dg, num, money, esc, ICON, LS, toast, burst, celebrate, openDlg, closeDlg, raf1, CARATS, CATS, GRAM, CONFIG, BUDGETS,
   rateOf, prod, pName, art, photo, estimate, weightText, bhoriParts, waLink, addProduct, openQV, copyText, ktLabel, fdate, spriteHTML,
-  cmpList, cmpToggle, setShopFilter, go, wish, PAGE, reduce, fine,
+  cmpList, cmpToggle, setShopFilter, go, wish, PAGE, reduce, fine, clockLabel, hmins, dhakaNow,
   get lang() { return lang; }, get catalog() { return catalog; }, get official() { return official; }, get buyer() { return buyer; }
 }));
 if (PAGE === 'admin') {
@@ -3151,8 +3707,8 @@ initCursor();
 initProgress();
 initThreads();
 loadRatesFile();
-if (['home', 'shop', 'about', 'contact', 'calc'].includes(PAGE)) (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => loadFirebase(), { timeout: 2200 });
-else loadFirebase();
+if (['home', 'shop', 'about', 'contact', 'calc', 'services'].includes(PAGE)) fbP = new Promise(ok => (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => ok(loadFirebase()), { timeout: 2200 }));
+else fbP = loadFirebase();
 if (PAGE === 'pay' || PAGE === 'invoice') loadSslConfig();
 renderRecent(); openWanted();
 if (PAGE === 'services' || PAGE === 'home') {
@@ -3162,12 +3718,12 @@ if (PAGE === 'services' || PAGE === 'home') {
 }
 addEventListener('offline', () => toast(t('offline'), true));
 addEventListener('online', () => toast(t('online')));
-initApp();
-initApk();
-initAppUpdate();
+if (!PREVIEW) { initApp(); initApk(); initAppUpdate(); initAutoUpdate(); }
+initPreview();
 initSmartChrome();
 initPull();
-initAutoUpdate();
+initCalm();
+setInterval(() => { renderHours(); const ol = $('#obLeft span'); if (ol) ol.textContent = offerLeft(); if (CONFIG.offer && CONFIG.offer.end && CONFIG.offer.end < Date.now()) { applySettings(LS.get('mj_settings_cache', {}) || {}, true); renderAll(); } }, 30000);
 liveTick();
 setInterval(liveTick, CONFIG.liveEverySec * 1000);
 setInterval(updateAgo, 1000);

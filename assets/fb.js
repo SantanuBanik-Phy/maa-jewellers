@@ -10,7 +10,7 @@ const V = '12.11.0';
 export const enabled = !!(firebaseConfig && firebaseConfig.apiKey && !/^PASTE/.test(firebaseConfig.apiKey));
 export const adminEmail = ADMIN_EMAIL;
 
-let F = null, A = null, db = null, auth = null, ready = null;
+let F = null, A = null, db = null, auth = null, ready = null, APP = null;
 function init() {
   if (!enabled) return Promise.resolve(false);
   if (ready) return ready;
@@ -19,7 +19,7 @@ function init() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)
   ]).then(([appM, fsM, authM]) => {
-    const app = appM.initializeApp(firebaseConfig);
+    const app = appM.initializeApp(firebaseConfig); APP = app;
     F = fsM; A = authM;
     db = fsM.getFirestore(app);
     auth = authM.getAuth(app);
@@ -186,4 +186,63 @@ export async function seedProducts(list) {
   const b = F.writeBatch(db);
   list.forEach((p, i) => { const d = Object.assign({}, p, { order: i, updatedAt: now() }); delete d.id; b.set(D('products', p.id), d); });
   await b.commit();
+}
+
+/* ---------------- Reviews ----------------
+   Customers send a review through /api/review (the server checks the order was delivered and the phone matches)
+   and it is saved with approved:false. The admin approves, replies, hides or deletes it here. */
+export async function onReviews(cb) {
+  if (!(await init())) return null;
+  return F.onSnapshot(F.query(F.collection(db, 'reviews'), F.where('approved', '==', true), F.limit(60)),
+    q => cb(q.docs.map(d => Object.assign({ id: d.id }, plain(d)))), () => cb(null));
+}
+export async function onAllReviews(cb) {
+  if (!(await init())) return null;
+  return F.onSnapshot(F.query(F.collection(db, 'reviews'), F.limit(300)), q => cb(q.docs.map(d => Object.assign({ id: d.id }, plain(d)))), () => cb(null));
+}
+export async function setReview(id, patch) { await init(); await F.updateDoc(D('reviews', id), Object.assign({}, patch, { updatedAt: now() })); }
+export async function deleteReview(id) { await init(); await F.deleteDoc(D('reviews', id)); }
+
+/* ---------------- Notifications (Firebase Cloud Messaging) ----------------
+   The phone's push token is the document id in push/{token}: { topics, lang, orders[] }.
+   The shop's server (api/push, api/notify) sends rate, offer and order messages to these tokens. */
+let MSG = null;
+async function messaging() {
+  if (!(await init())) return null;
+  if (MSG) return MSG;
+  try {
+    const m = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-messaging.js`);
+    if (!(await m.isSupported())) return null;
+    MSG = { m, i: m.getMessaging(APP) };
+    return MSG;
+  } catch (e) { console.warn('messaging', e); return null; }
+}
+export async function enablePush({ vapid, lang, order }) {
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) return { ok: false, why: 'unsupported' };
+  const x = await messaging(); if (!x) return { ok: false, why: 'unsupported' };
+  const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+  if (perm !== 'granted') return { ok: false, why: perm === 'denied' ? 'denied' : 'default' };
+  try {
+    const reg = (await navigator.serviceWorker.getRegistration('/')) || (await navigator.serviceWorker.register('/sw.js'));
+    await navigator.serviceWorker.ready;
+    const token = await x.m.getToken(x.i, { vapidKey: vapid, serviceWorkerRegistration: reg });
+    if (!token) return { ok: false, why: 'no_token' };
+    const data = { topics: ['rates', 'offers'], lang: lang === 'en' ? 'en' : 'bn', at: now(), ua: 'web' };
+    if (order) data.orders = F.arrayUnion(order);
+    await F.setDoc(D('push', token), data, { merge: true });
+    return { ok: true, token };
+  } catch (e) { console.warn('push', e); return { ok: false, why: 'error', detail: String((e && (e.code || e.message)) || e) }; }
+}
+export async function pushAddOrder(token, order, lang) {
+  if (!token || !order || !(await init())) return;
+  await F.setDoc(D('push', token), { topics: ['rates', 'offers'], lang: lang === 'en' ? 'en' : 'bn', orders: F.arrayUnion(order), at: now(), ua: 'web' }, { merge: true });
+}
+export async function disablePush(token) {
+  const x = await messaging();
+  try { if (x) await x.m.deleteToken(x.i); } catch (e) { /* already gone */ }
+  try { if (token) await F.deleteDoc(D('push', token)); } catch (e) { /* */ }
+}
+export async function pushCount() {
+  if (!(await init())) return null;
+  try { return (await F.getCountFromServer(F.collection(db, 'push'))).data().count; } catch (e) { return null; }
 }

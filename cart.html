@@ -13,6 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="মা জুয়েলার্স">
 <script>
 (function(){try{var t=localStorage.getItem('mj_theme');t=t?JSON.parse(t):(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+(function(){try{var s=JSON.parse(localStorage.getItem('mj_settings_cache')||'null');if(s&&/^(rose|emerald|royal|night|pearl)$/.test(s.accent||'')&&!/[?&]preview=1/.test(location.search))document.documentElement.setAttribute('data-accent',s.accent)}catch(e){}})();
 (function(){try{var n=navigator,c=n.connection||{},q=location.search,f=localStorage.getItem('mj_fx');
 var lite=/fx=lite/.test(q)||f==='"lite"'||(!/fx=full/.test(q)&&f!=='"full"'&&(matchMedia('(pointer: coarse)').matches||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||c.saveData||/2g/.test(c.effectiveType||'')));
 if(lite)document.documentElement.classList.add('lite');}catch(e){}})();

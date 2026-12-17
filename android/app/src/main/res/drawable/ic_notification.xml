@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small white crown for notifications (Android tints it; it must be one colour on transparent). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="120" android:viewportHeight="120">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M28,80 L28,40 L45,60 L60,32 L75,60 L92,40 L92,80 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M27,84 L93,84 Q96,84 96,87 L96,93 Q96,96 93,96 L27,96 Q24,96 24,93 L24,87 Q24,84 27,84 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M22,36 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 M86,36 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 M54,27 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0"/>
+</vector>

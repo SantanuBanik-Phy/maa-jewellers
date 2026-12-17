@@ -99,5 +99,10 @@
       "destination": "https://github.com/SantanuBanik-Phy/maa-jewellers/releases/latest/download/maa-jewellers.apk",
       "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/push.js": {
+      "maxDuration": 30
+    }
+  }
 }

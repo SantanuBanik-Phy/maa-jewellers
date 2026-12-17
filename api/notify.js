@@ -1,6 +1,7 @@
 /* POST /api/notify  { orderId, idToken }
  * Called by the admin panel after changing an order's status. Only the shop admin's Firebase
- * sign-in is accepted; the email goes to the customer through the shop's Google Apps Script. */
+ * sign-in is accepted; the email goes to the customer through the shop's Google Apps Script,
+ * and phones that follow the order get a notification. */
 'use strict';
 const L = require('./_lib');
 
@@ -20,9 +21,11 @@ module.exports = async (req, res) => {
     if (!L.ORDER_RE.test(id)) return L.send(res, 400, { error: 'bad_order' });
     const o = await L.getDoc('orders/' + id);
     if (!o) return L.send(res, 404, { error: 'not_found' });
-    const out = await L.customerMail(Object.assign({ id }, o), o.status);
-    if (!out.attempted) return L.send(res, 200, { ok: true, skipped: 'not_invoice_time' });
-    return L.send(res, 200, { ok: !!out.ok, mailed: out.mailed === undefined ? undefined : !!out.mailed, invoice: true });
+    const pushed = await L.orderPush(id, o.status);          // phones that follow this order
+    const hasMail = !!((o.customer && o.customer.email) || o.uid);
+    const out = hasMail ? await L.customerMail(Object.assign({ id }, o), o.status) : { attempted: false };
+    if (!out.attempted) return L.send(res, 200, { ok: true, skipped: 'not_invoice_time', pushed: pushed.sent || 0 });
+    return L.send(res, 200, { ok: !!out.ok, mailed: out.mailed === undefined ? undefined : !!out.mailed, invoice: true, pushed: pushed.sent || 0 });
   } catch (e) {
     console.error('notify', e);
     return L.send(res, 500, { error: 'server' });

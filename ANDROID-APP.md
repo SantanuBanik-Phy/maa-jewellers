@@ -56,3 +56,9 @@ fingerprint into `/.well-known/assetlinks.json` (this removes the address bar in
   signing fingerprint matches assetlinks.json, publish the release, then start the app on an emulator and attach screenshots.
 - `.well-known/assetlinks.json` — written by CI, never by hand (add extra fingerprints in `android/extra-fingerprints.txt`).
 - `vercel.json` — `/app.apk` redirects to the latest release; `.vercelignore` keeps `android/` and `.github/` off the website.
+
+## Notifications (v12)
+The app declares notification delegation (androidbrowserhelper `DelegationService` + `NotificationPermissionRequestActivity`,
+`POST_NOTIFICATIONS`, small icon `ic_notification`). When a customer taps “দাম বদলালে জানান” in the app, Android asks once for
+permission and the shop's notifications (rates, offers, order updates) then arrive with the app's name and crown icon.
+Website notifications need the Web Push key in admin → সাইট সাজান (see FIREBASE-SETUP.md).

@@ -178,7 +178,7 @@ body.admin [hidden]{display:none!important}
   .admin .summary{position:static}
 }
 @media (max-width:520px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:22px}.rate-inputs,.fgrid2{grid-template-columns:1fr}.orders{grid-template-columns:1fr}}
-.admin section.view{padding:0;animation:aIn .35s ease both}
+.admin section.view{padding:0;animation:aIn .35s ease backwards}
 @keyframes aIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .admin main{animation:none;min-height:0}
 .its .idesc{grid-column:1/-1;margin:2px 0 4px;font-size:12.5px;color:var(--a-mut);background:#fbf6ea;border-left:3px solid #e7c34c;padding:6px 10px;border-radius:6px;white-space:pre-wrap}
@@ -314,3 +314,85 @@ body.admin.dark .sk{background-image:linear-gradient(100deg,#241c12 30%,#3a2d1b 
 .gate-logo::before{content:"";position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(from 0deg,transparent,#f3d77a,transparent 40%,#c9a227,transparent 75%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);animation:spin 5s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.gate::before,.gate::after,.gate-logo::before,.sk,.side-nav em.bump,.ord.fresh{animation:none}}
+
+/* =====================================================================
+   v12 — সাইট সাজান (storefront) with live preview · notifications · reviews
+   ===================================================================== */
+.sf{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+.sf-form{display:grid;gap:16px;min-width:0}
+.sf-card .card-h{margin-bottom:6px}
+.sf-card > p.small{margin:0 0 12px}
+.sf-note{margin:0}
+.sf-acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.acc{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--a-line);background:#fff;cursor:pointer;font:500 14px 'Hind Siliguri','Jost',sans-serif;color:var(--a-ink);text-align:left;transition:border-color .2s,box-shadow .2s,transform .2s}
+.acc i{width:34px;height:34px;border-radius:50%;flex:none;background:radial-gradient(circle at 30% 30%,#fff1b8 0 18%,#c9a227 19% 34%,transparent 35%),radial-gradient(circle at 70% 70%,var(--c),var(--bg));box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.acc:hover{transform:translateY(-1px);border-color:var(--a-gold)}
+.acc.on{border-color:var(--a-gold);box-shadow:0 0 0 3px rgba(201,162,39,.22)}
+.sf-secs{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:sec}
+.sf-secs li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid var(--a-line);background:#fff;counter-increment:sec;transition:opacity .2s,box-shadow .2s}
+.sf-secs li::before{content:counter(sec);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font:600 12px 'Jost',sans-serif;color:#1b1406;background:linear-gradient(135deg,#fff1b8,#c9a227)}
+.sf-secs li b{flex:1;min-width:0;font-weight:500;font-size:14.5px}
+.sf-secs li.off b{color:var(--a-mut);text-decoration:line-through}
+.sf-secs li.drag{opacity:.55;box-shadow:0 10px 24px -12px rgba(80,55,10,.6)}
+.sf-secs .grip{cursor:grab;color:var(--a-mut);letter-spacing:-2px;user-select:none}
+.icon-btn.sm{width:32px;height:32px;border-radius:9px;font-size:14px}
+.icon-btn[disabled]{opacity:.35;pointer-events:none}
+.sw.tiny{margin:0;font-size:12.5px;gap:6px;min-width:86px}
+.sw.tiny input{width:17px;height:17px}
+.sf-save{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(255,253,248,.92);border:1px solid var(--a-line);box-shadow:0 18px 40px -24px rgba(80,55,10,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sf-state{font-size:13px;color:var(--a-ok)}
+.sf-state.dirty{color:var(--a-warn);font-weight:600}
+.sf-prev{position:sticky;top:76px;padding:14px;border-radius:22px;background:#15100a;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.sf-prev-h{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:#fff3c4}
+.sf-prev-h b{flex:1;font-weight:600}
+.sf-prev-h .chips{flex:none}
+.sf-prev .chip{background:#241c12;color:#d8c9a4;border-color:#3a2d18}
+.sf-prev .chip.on{background:#f3d77a;color:#1b1406;border-color:#f3d77a}
+#sfPrevX,.sf-prev-btn{display:none}
+.sf-frame{position:relative;overflow:hidden;border-radius:16px;background:#0a0807;margin:0 auto}
+.sf-frame.phone{max-width:340px;border-radius:26px;box-shadow:0 0 0 6px #2a2015,0 0 0 7px #4a3a20}
+.sf-frame iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#0a0807}
+.sf-push{margin-top:20px}
+.pu-steps{margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.7;color:var(--a-ink)}
+.pk-row{display:flex;align-items:flex-end;gap:10px}
+.pk-row .f{margin-bottom:0}
+.pk-row .f input{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+#pnForm{margin-top:6px}
+@media (max-width:1180px){
+  .sf{grid-template-columns:minmax(0,1fr)}
+  .sf-prev{position:fixed;inset:0;z-index:300;border-radius:0;padding:calc(12px + env(safe-area-inset-top)) 12px 20px;overflow:auto;
+    visibility:hidden;opacity:0;transform:translateY(24px);transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s linear .35s}
+  .sf-prev.open{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+  #sfPrevX{display:grid;background:#241c12;color:#fff3c4;border-color:#3a2d18}
+  .sf-prev-btn{display:inline-flex}
+  body.sf-lock{overflow:hidden}
+  body.sf-lock main.views{z-index:50}
+}
+@media (max-width:640px){
+  .sf-acc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sf-secs li{flex-wrap:wrap}
+  .sf-secs li b{flex-basis:calc(100% - 40px)}
+  .sf-secs li .sw.tiny{margin-left:auto}
+  .pk-row{flex-direction:column;align-items:stretch}
+  .sf-save{flex-wrap:wrap;gap:8px;padding:10px}
+  .sf-save .sf-state{flex-basis:100%}
+  .sf-save .grow{display:none}
+  .sf-save .a-btn{flex:1 1 auto;padding:0 12px}
+}
+/* the customer stylesheet skips rendering off-screen <main> sections; admin views must render normally
+   (that skipping also trapped the full-screen preview inside its section) */
+.admin main.views > section{content-visibility:visible;contain-intrinsic-size:none}
+/* reviews */
+.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.rv-a{display:flex;flex-direction:column;gap:8px}
+.rv-a.ok{border-color:#b6e0bf}
+.rv-a-h{display:flex;align-items:center;justify-content:space-between}
+.rv-stars{color:#e7b416;letter-spacing:2px;font-size:17px}
+.rv-stars i{font-style:normal;color:#e2d6bd}
+.rv-a-t{margin:0;font-size:15px;line-height:1.6}
+.rv-reply{margin:4px 0 0}
+.rv-a-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rv-avg-a{font-size:14px;color:#8a6510;font-weight:600}
+body.admin.dark .acc,body.admin.dark .sf-secs li{background:#241c12;color:var(--a-ink)}
+body.admin.dark .sf-save{background:rgba(24,19,12,.92)}
+body.admin.dark .rv-stars i{color:#4a3d28}

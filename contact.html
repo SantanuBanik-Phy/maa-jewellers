@@ -13,6 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="মা জুয়েলার্স">
 <script>
 (function(){try{var t=localStorage.getItem('mj_theme');t=t?JSON.parse(t):(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+(function(){try{var s=JSON.parse(localStorage.getItem('mj_settings_cache')||'null');if(s&&/^(rose|emerald|royal|night|pearl)$/.test(s.accent||'')&&!/[?&]preview=1/.test(location.search))document.documentElement.setAttribute('data-accent',s.accent)}catch(e){}})();
 (function(){try{var n=navigator,c=n.connection||{},q=location.search,f=localStorage.getItem('mj_fx');
 var lite=/fx=lite/.test(q)||f==='"lite"'||(!/fx=full/.test(q)&&f!=='"full"'&&(matchMedia('(pointer: coarse)').matches||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||c.saveData||/2g/.test(c.effectiveType||'')));
 if(lite)document.documentElement.classList.add('lite');}catch(e){}})();
@@ -43,8 +44,9 @@ if(lite)document.documentElement.classList.add('lite');}catch(e){}})();
     <article class="ccard glass tilt reveal"><span class="ic lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><h3 data-i18n="cc_visit"></h3><p data-i18n="address"></p>
       <a class="btn btn-glass btn-sm" href="#" data-map target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span data-i18n="open_map"></span></a></article>
   </div>
+  <div class="hours-strip glass reveal" id="hoursBox"></div>
 
-  <div class="sec-head reveal" style="margin:48px 0 24px"><div><span class="kicker" data-i18n="k_pay"></span><h2 class="sec-title" data-i18n="pay_h"></h2></div><p class="sec-sub" data-i18n="pay_hd"></p></div>
+  <div class="sec-head reveal" id="pay" style="margin:48px 0 24px"><div><span class="kicker" data-i18n="k_pay"></span><h2 class="sec-title" data-i18n="pay_h"></h2></div><p class="sec-sub" data-i18n="pay_hd"></p></div>
   <div class="paygrid" id="payCards"></div>
   <div class="contact-grid">
     <form class="form-card glass reveal" id="contactForm" novalidate>

@@ -21,7 +21,8 @@ Hosted on Vercel from this repo: every push to `main` redeploys automatically.
 - **Admin console** — `admin.html` + `assets/admin.js` + `assets/admin.css` (own look, noindex).
   Firebase Auth email/password; only `santanubanik2k@gmail.com` with a verified email. Tabs: Dashboard,
   Orders (verify/reject/deliver, price-integrity check, chime on new orders), BAJUS rates (publish + history),
-  Products (CRUD, photo upload → resized JPEG data URL), In-store sale (POS with discount/VAT/advance), Settings,
+  Products (CRUD, photo upload → resized JPEG data URL), In-store sale (POS with discount/VAT/advance),
+  সাইট সাজান / Storefront (v12, live preview), রিভিউ / Reviews (v12), Settings,
   Customers (registered users + guests aggregated by phone). Dashboard: greeting, 5 KPIs, 14-day sales bars, status donut,
   best sellers, payment mix, newest customers. Orders CSV export. Dark mode (LS `mj_admin_theme`).
 
@@ -57,7 +58,8 @@ Hosted on Vercel from this repo: every push to `main` redeploys automatically.
 - `assets/firebase-config.js` — web config + ADMIN_EMAIL (public values; security = `firestore.rules`).
 - `firestore.rules` — paste into Firebase console. Collections: `public/rates`, `public/settings`, `products`,
   `rateHistory`, `orders` (admin-read only, PII), `orderStatus` (public get, no PII), `trx/{TRXID}` (create-only → no duplicate TrxID),
-  `smsPay/{TRXID}` (server-written payment SMS, admin read).
+  `smsPay/{TRXID}` (server-written payment SMS, admin read), `reviews/{orderId}` (server-written, public read only when
+  `approved`), `push/{token}` (phones with notifications on: `{topics, lang, orders[]}`; self create/update/delete, admin read).
 - Order id format `MJ-YYMMDD-HHMMSS-XXXX` (rules + Code.gs regex depend on it).
 - Rate priority: Firestore `public/rates` (admin) > `rates.json` > `BUILTIN`. Checkout locks prices for `lockMinutes`.
 - `assets/style.css` — customer design (glass, dark/light, golden-threads canvas `#silk`), print invoice (white · black · gold only)
@@ -114,9 +116,42 @@ Hosted on Vercel from this repo: every push to `main` redeploys automatically.
   (try on / size / compare). Home: `sinceChip()` (LS `mj_seen`) and `rateTrend()` from `public/rates.hist` (admin publish
   sends the last 30 rates; `fb.publishRates(r, by, prev, hist)`).
 
+- v12 organise + delight + admin storefront:
+  - Home order: hero → `#quickSec` (`#quick` 8 round shortcuts + `#offerBand`) → sections with `data-sec` keys `HOME_SECS`
+    (rates, featured, collections, services, custom, reviews, why, how, payment, cta) reordered/hidden by `applyHomeOrder()` from
+    settings `home {order, hide}`. Home payment is a compact `.pay-strip` (full cards stay on contact). `#festBand` in the hero.
+  - Search: `openSearch()` → `#srchDlg` (top sheet on phones, `.top-sheet` fades out in `closeDlg`), header `[data-search]`,
+    keys `/` and Ctrl/⌘K, voice (`SpeechRecognition`, bn-BD), Banglish aliases `S_ALIAS`, recent LS `mj_srch`, shop `?q=`.
+  - Desktop mega menus (`.nv` > `.mega[data-mega]`, filled on first hover by `fillMega`), phone drawer grouped (search,
+    open-now, pages, `#drawerCats`, `#drawerTools`; `fillDrawer` on open). Nav links are `.nl` (CSS used to target `.navlinks a`).
+  - Settings → CONFIG (`applySettings`): `accent` (gold|rose|emerald|royal|night|pearl → `html[data-accent]`, also set in every
+    page's head script from LS `mj_settings_cache`; only blobs/threads/bg change, gold stays), `fest` + `fest_bn/en/sbn/sen`,
+    `offerOn/offerMaking/offerUntil/offer_bn/en` (CONFIG.making = offer while live, `baseMaking` = normal; server `L.offerLive`
+    and admin `priceCheck` accept it), `heroTag_bn/en`, `noticeUrl`, `hours {open, close, off}` (Dhaka time; `shopStatus()`,
+    footer/drawer/contact `#hoursBox`, visit-tool slots), `social {fb, ig, yt, tt}`, `home`, `vapid` (Web Push public key).
+  - Reviews: `/api/review` (order must be Delivered + same phone; one per order, approved:false; phone never stored) →
+    admin approves/replies → home `#reviews` (hidden until there are approved ones). Buttons `[data-review]` on track/invoice
+    tracker and account order cards when Delivered; LS `mj_reviewed`.
+  - Notifications: FCM web push. Customer `[data-push]` (rate-board bell, account card `#accPush`, tracker "updates for this
+    order") → `fb.enablePush({vapid, lang, order})` → `push/{token}`; LS `mj_push`. `sw.js` shows data-only messages
+    `{title, body, url, tag, lang}` and opens `url` on tap. Server: `api/push` (admin; topic rates|offers; per-phone language;
+    removes dead tokens), `L.orderPush(id, status)` from `api/notify`, SMS match and SSL callback. Admin: key + composer card
+    (`#pushCard`), "notify customers" checkbox on rate publish. Nothing shows until the owner pastes the Web Push key.
+  - Admin সাইট সাজান: `#sfForm` cards (look, festival, offer, text + notice, home sections drag/↑↓/hide, hours, social),
+    live preview iframe `index.html?preview=1&fx=lite` (`PREVIEW` in app.js: no SW/updates, listens for
+    `{type:'mj-preview', settings, focus}` and posts `mj-preview-ready`); phone admin opens it full screen. Admin views set
+    `content-visibility:visible` (style.css skips off-screen `main > section`, which also trapped fixed children).
+  - Feel: piece flies into the cart that is on screen (tab bar on phones), cart remove → toast with Undo (`toastAct`),
+    quick-view zoom (hover / double-tap, `bindZoom`), festival shower once per visit (`festShower`), toast sized to content.
+  - Speed: live `.dot` pulses with a compositor `::after` ring; hero loops pause off screen (`.paused` on hero/strip/ribbon);
+    phones (`LITE`) go `html.calm` after 7 s without input (named moving parts + golden threads stop; wake is debounced 320 ms
+    so it never lands mid-scroll, `threadsWake()`). Idle CPU on a phone ≈ 0 instead of ~85 %.
+
 ## Android app (`android/`, see ANDROID-APP.md)
 - Trusted Web Activity (androidbrowserhelper 2.8.0, AGP 8.9.1, Gradle 8.11.1 wrapper, compile/target 36, minSdk 24), package
   `com.maajewellers.app`, launch `/index.html?source=twa`, verified app links for the whole host, 4 static shortcuts (shop, rates, smart services, orders), WebView fallback.
+  Notification delegation (v12): `POST_NOTIFICATIONS`, `NotificationPermissionRequestActivity`, library `DelegationService` with
+  small icon `@drawable/ic_notification` → the site's web-push notifications show as the app's own.
   Icons/splash are rendered from `assets/logo.svg` (coin badge on #17110A); store icon `android/store/icon-512.png`.
 - Built only by GitHub Actions (`.github/workflows/android-app.yml`; this sandbox has no Android SDK and its proxy blocks
   Actions secrets). Signing key = `android/keystore.enc` (AES-256 + PBKDF2 600k, encrypted with the owner's secret
