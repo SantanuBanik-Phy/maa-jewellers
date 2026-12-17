@@ -101,9 +101,22 @@ Hosted on Vercel from this repo: every push to `main` redeploys automatically.
   App shell: launch URL carries `av=<versionCode>` (LS `mj_av`, missing = 6); in the app `initAppUpdate()` reads
   `api.github.com/.../releases/latest` (`app-v1.0.N`) every 12 h and opens `openApk(true)` (update text, “পরে” snoozes 3 days).
 
+- v11 smart services: `services.html` (`PAGE==='services'`, in NAV) + home `#services` (5 cards + wide visit card) render
+  `toolCard()`; any `[data-tool=<id>]` click → `openTool()` lazy-loads **`assets/tools.js`** (its own bn/en strings `S`, uses
+  `window.MJ`, which app.js now defines on every page; admin.js extends it with defineProperties). Tools in one `#toolDlg`:
+  `tryon` (camera/photo + product art from `art()` with the sprite inlined; drag, pinch, wheel, sliders; JPEG with gold mark;
+  never uploaded), `size` (card calibration LS `mj_ppm`, Tanishq ring chart 1–30, bangle 2.2–2.12, string method, LS `mj_size`),
+  `exch` (BAJUS 2026: exchange 9% / sell 15% after making & stones — `CONFIG.exchangePct/sellPct`, admin Settings),
+  `save` (monthly plan; joinable + bonus only when admin turns `schemeOn`), `gift` (who/occasion/budget scoring),
+  `visit` (video call or shop visit → WhatsApp + .ics), `conv` (ভরি/আনা/রতি/পয়েন্ট ⇄ g), `cmp` (LS `mj_cmp`, ≤3, `#cmpPill`).
+  Never put `data-tool` on the dialog itself (every click inside would reopen the tool). `services.html#<id>` opens a tool.
+  Shop filters: `shopState.bud/badge/kt`, `BUDGETS`, `#filtBtn` sheet, URL `?bud=&badge=&kt=&cat=`. Quick view `.qv-acts`
+  (try on / size / compare). Home: `sinceChip()` (LS `mj_seen`) and `rateTrend()` from `public/rates.hist` (admin publish
+  sends the last 30 rates; `fb.publishRates(r, by, prev, hist)`).
+
 ## Android app (`android/`, see ANDROID-APP.md)
 - Trusted Web Activity (androidbrowserhelper 2.8.0, AGP 8.9.1, Gradle 8.11.1 wrapper, compile/target 36, minSdk 24), package
-  `com.maajewellers.app`, launch `/index.html?source=twa`, verified app links for the whole host, 4 static shortcuts, WebView fallback.
+  `com.maajewellers.app`, launch `/index.html?source=twa`, verified app links for the whole host, 4 static shortcuts (shop, rates, smart services, orders), WebView fallback.
   Icons/splash are rendered from `assets/logo.svg` (coin badge on #17110A); store icon `android/store/icon-512.png`.
 - Built only by GitHub Actions (`.github/workflows/android-app.yml`; this sandbox has no Android SDK and its proxy blocks
   Actions secrets). Signing key = `android/keystore.enc` (AES-256 + PBKDF2 600k, encrypted with the owner's secret

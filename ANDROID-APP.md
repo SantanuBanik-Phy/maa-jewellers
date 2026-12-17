@@ -50,7 +50,7 @@ fingerprint into `/.well-known/assetlinks.json` (this removes the address bar in
 
 - `android/` — Gradle project (androidbrowserhelper 2.8.0, AGP 8.9.1, Gradle 8.11.1, minSdk 24 (Android 7+), target/compile 36).
   Package `com.maajewellers.app`; launch URL `/index.html?source=twa`; links to the site open in the app (verified app links);
-  long-press shortcuts: শপ, আজকের দর, দাম হিসাব, আমার অর্ডার; WebView fallback for phones without Chrome.
+  long-press shortcuts: শপ, আজকের দর, স্মার্ট সেবা, আমার অর্ডার; WebView fallback for phones without Chrome.
 - `android/ci/key.sh` — signing key: decrypt (or first-time create + encrypt with `ANDROID_KEY_PASS`), update assetlinks.json.
 - `.github/workflows/android-app.yml` — build (signed release APK + AAB, or a debug preview without the secret), check that the
   signing fingerprint matches assetlinks.json, publish the release, then start the app on an emulator and attach screenshots.

@@ -126,18 +126,21 @@ export async function resetPassword(email) { await init(); return A.sendPassword
 export async function sendVerify() { await init(); if (auth.currentUser) return A.sendEmailVerification(auth.currentUser); }
 export async function reloadUser() { await init(); if (auth.currentUser) { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); return auth.currentUser; } return null; }
 
-export async function publishRates(r, by, prev) {
+export async function publishRates(r, by, prev, hist) {
   await init();
   const data = { date: r.date, k22: r.k22, k21: r.k21, k18: r.k18, trad: r.trad, updatedAt: now(), updatedBy: by || '' };
   const b = F.writeBatch(db);
-  // the public copy also carries the rate published before this one, so the website can show ▲ / ▼
-  b.set(D('public', 'rates'), prev ? Object.assign({}, data, { prev: { date: prev.date, k22: prev.k22, k21: prev.k21, k18: prev.k18, trad: prev.trad } }) : data);
+  // the public copy also carries the rate published before this one (▲ / ▼) and the recent ones (trend chart)
+  const pub = Object.assign({}, data);
+  if (prev) pub.prev = { date: prev.date, k22: prev.k22, k21: prev.k21, k18: prev.k18, trad: prev.trad };
+  if (Array.isArray(hist) && hist.length) pub.hist = hist.slice(0, 30);
+  b.set(D('public', 'rates'), pub);
   b.set(F.doc(F.collection(db, 'rateHistory')), data);
   await b.commit();
 }
 export async function onRateHistory(cb) {
   if (!(await init())) return null;
-  return F.onSnapshot(F.query(F.collection(db, 'rateHistory'), F.orderBy('updatedAt', 'desc'), F.limit(20)),
+  return F.onSnapshot(F.query(F.collection(db, 'rateHistory'), F.orderBy('updatedAt', 'desc'), F.limit(60)),
     q => cb(q.docs.map(d => plain(d))), () => cb([]));
 }
 export async function saveSettings(s) { await init(); await F.setDoc(D('public', 'settings'), Object.assign({}, s, { updatedAt: now() }), { merge: true }); }

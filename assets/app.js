@@ -32,6 +32,10 @@ const CONFIG = {
   advancePct: 30,                     // advance % for custom-design orders (admin can change)
   mfsMax: 50000,                      // bKash / Nagad Send Money: most a customer can send in one day (Bangladesh Bank limit)
   codOn: true,                        // allow cash on delivery (admin can change)
+  exchangePct: 9,                     // BAJUS 2026: old gold exchanged here → 9% off the gold value (making & stones excluded)
+  sellPct: 15,                        // BAJUS 2026: old gold sold for cash → 15% off
+  schemeOn: false,                    // monthly gold savings scheme (only shown as joinable when the shop turns it on)
+  schemeMonths: 11, schemeBonus: 0,   // scheme length and the shop's gift, as % of one monthly instalment
   liveEverySec: 60,                   // international price refresh
   fxEveryMin: 30
 };
@@ -67,7 +71,7 @@ const CARATS = ['k22', 'k21', 'k18', 'trad'];
 const GRAM = 11.664, OZ = 31.1035;
 const TABS = [['home', 'index.html', 'home'], ['shop', 'shop.html', 'ring'], ['calc', 'calculator.html', 'calc'], ['cart', 'cart.html', 'cart'], ['account', 'account.html', 'user']];
 const TAB_OF = { home: 'home', shop: 'shop', calc: 'calc', cart: 'cart', pay: 'cart', invoice: 'cart', account: 'account' };
-const NAV = [['home', 'index.html'], ['shop', 'shop.html'], ['calc', 'calculator.html'], ['track', 'track.html'], ['about', 'about.html'], ['contact', 'contact.html']];
+const NAV = [['home', 'index.html'], ['shop', 'shop.html'], ['services', 'services.html'], ['calc', 'calculator.html'], ['track', 'track.html'], ['about', 'about.html'], ['contact', 'contact.html']];
 
 /* =====================================================================
    TRANSLATIONS
@@ -76,6 +80,22 @@ const I18N = {
 bn: {
   brand: 'মা জুয়েলার্স', owner: 'বাদল চন্দ্র বণিক', proprietor: 'প্রোপ্রাইটর', tab_acc: 'অ্যাকাউন্ট',
   address: '১ কাজী শপিং কমপ্লেক্স, পরশুরাম বাজার, পরশুরাম, ফেনী', address_l: 'ঠিকানা',
+  nav_services: 'সেবা', nav_services_en: 'Services', k_srv: 'স্মার্ট সেবা', srv_title: 'আপনার জন্য স্মার্ট সেবা', srv_all: 'সব সেবা',
+  srv_sub: 'ঘরে বসেই গহনা পরে দেখুন, মাপ জানুন, পুরনো সোনার দাম হিসাব করুন — বড় ব্র্যান্ডের সুবিধা, এখন পরশুরামে।',
+  srv_page_t: 'স্মার্ট সেবা', srv_page_sub: 'কেনার আগে পরে দেখুন, মাপ মিলিয়ে নিন, হিসাব বুঝে নিন — সব এক জায়গায়, বিনা খরচে।',
+  t_tryon: 'আয়নায় পরে দেখুন', d_tryon: 'ক্যামেরা বা নিজের ছবিতে গহনা পরে দেখুন, ছবি তুলে শেয়ার করুন',
+  t_size: 'আংটি ও চুড়ির মাপ', d_size: 'ফোনের স্ক্রিনেই আংটি বা চুড়ির সঠিক মাপ বের করুন',
+  t_exch: 'পুরনো সোনার দাম', d_exch: 'বাজুসের নিয়মে বদল ও বিক্রির আনুমানিক দাম জানুন',
+  t_save: 'স্বর্ণ সঞ্চয় পরিকল্পনা', d_save: 'প্রতি মাসে অল্প জমিয়ে কত সোনা হবে দেখুন',
+  t_gift: 'উপহার খুঁজুন', d_gift: 'কার জন্য, কোন উপলক্ষ, কত বাজেট — তিন ধাপে মানানসই গহনা',
+  t_visit: 'ভিডিও কল বা দোকানে আসুন', d_visit: 'সময় বেছে নিন — ভিডিও কলে গহনা দেখাবো, নয়তো দোকানে স্বাগত',
+  t_conv: 'ওজন রূপান্তর', d_conv: 'ভরি, আনা, রতি, পয়েন্ট ও গ্রাম এক নিমেষে',
+  t_cmp: 'তুলনা করুন', d_cmp: 'পছন্দের গহনা পাশাপাশি রেখে দাম ও ওজন মিলিয়ে দেখুন',
+  try_on: 'পরে দেখুন', size_btn: 'মাপ জানুন', cmp_add: 'তুলনায় যোগ', cmp_on: 'তুলনায় আছে', cmp_n: 'তুলনা ({n})', cmp_max: 'একসাথে ৩টি পর্যন্ত তুলনা করা যায়', cmp_added: 'তুলনার তালিকায় যোগ হয়েছে',
+  filter: 'ফিল্টার', f_budget: 'বাজেট', f_style: 'ধরন', f_kt: 'ক্যারেট', f_any: 'সব', f_apply: '{n}টি গহনা দেখুন', f_clear: 'সব মুছুন', f_none: 'এই ফিল্টারে কিছু নেই',
+  bud_u50: '৫০ হাজারের নিচে', bud_b50: '৫০ হাজার – ১ লাখ', bud_b100: '১ – ২ লাখ', bud_b200: '২ – ৫ লাখ', bud_b500: '৫ লাখের বেশি',
+  hist_t: 'দরের গতিপথ', hist_sub: 'শেষ {n}টি প্রকাশিত দর · ২২ ক্যারেট প্রতি ভরি', hist_hi: 'সর্বোচ্চ', hist_lo: 'সর্বনিম্ন',
+  since_up: 'আপনার শেষ ভিজিটের পর ২২ ক্যারেটের দর {v} বেড়েছে', since_down: 'আপনার শেষ ভিজিটের পর ২২ ক্যারেটের দর {v} কমেছে',
   nav_home: 'হোম', nav_shop: 'শপ', nav_calc: 'হিসাব', nav_invoice: 'চালান', nav_about: 'আমাদের কথা', nav_contact: 'যোগাযোগ',
   nav_home_en: 'Home', nav_shop_en: 'Shop', nav_calc_en: 'Calculator', nav_invoice_en: 'Invoice', nav_about_en: 'About', nav_contact_en: 'Contact',
   menu: 'মেনু', close: 'বন্ধ করুন', lang_aria: 'Switch to English', theme_aria: 'থিম পরিবর্তন', cart: 'কার্ট', cart_aria: 'কার্ট ও হিসাব',
@@ -290,6 +310,22 @@ bn: {
 en: {
   brand: 'Maa Jewellers', owner: 'Badal Chandra Bonik', proprietor: 'Proprietor', tab_acc: 'Account',
   address: '1 Kazi Shopping Complex, Parashuram Bazar, Parashuram, Feni', address_l: 'Address',
+  nav_services: 'Services', nav_services_en: 'সেবা', k_srv: 'Smart services', srv_title: 'Smart tools made for you', srv_all: 'All services',
+  srv_sub: 'Try jewellery on at home, find your size, value your old gold — big-brand services, now in Parashuram.',
+  srv_page_t: 'Smart services', srv_page_sub: 'Try it on, get the size right and understand the price before you buy — all in one place, free.',
+  t_tryon: 'Virtual try-on', d_tryon: 'See jewellery on you with your camera or a photo, then save and share',
+  t_size: 'Ring & bangle size', d_size: 'Find your exact ring or bangle size right on your phone screen',
+  t_exch: 'Old gold value', d_exch: 'Exchange and sell value by the BAJUS rule',
+  t_save: 'Gold savings plan', d_save: 'See how much gold small monthly savings add up to',
+  t_gift: 'Gift finder', d_gift: 'Who, which occasion, what budget — the right piece in three taps',
+  t_visit: 'Video call or visit', d_visit: 'Pick a time — we show pieces on a video call, or welcome you at the shop',
+  t_conv: 'Weight converter', d_conv: 'Bhori, ana, rati, point and grams in a blink',
+  t_cmp: 'Compare', d_cmp: 'Put pieces side by side — price, weight and making',
+  try_on: 'Try on', size_btn: 'Find size', cmp_add: 'Compare', cmp_on: 'In compare', cmp_n: 'Compare ({n})', cmp_max: 'You can compare up to 3 pieces', cmp_added: 'Added to compare',
+  filter: 'Filter', f_budget: 'Budget', f_style: 'Style', f_kt: 'Carat', f_any: 'Any', f_apply: 'Show {n} pieces', f_clear: 'Clear all', f_none: 'Nothing matches these filters',
+  bud_u50: 'Under ৳50k', bud_b50: '৳50k – 1 lakh', bud_b100: '1 – 2 lakh', bud_b200: '2 – 5 lakh', bud_b500: 'Over 5 lakh',
+  hist_t: 'Rate trend', hist_sub: 'Last {n} published rates · 22K per bhori', hist_hi: 'High', hist_lo: 'Low',
+  since_up: '22K is up {v} since your last visit', since_down: '22K is down {v} since your last visit',
   nav_home: 'Home', nav_shop: 'Shop', nav_calc: 'Calculator', nav_invoice: 'Invoice', nav_about: 'About', nav_contact: 'Contact',
   nav_home_en: 'হোম', nav_shop_en: 'শপ', nav_calc_en: 'হিসাব', nav_invoice_en: 'চালান', nav_about_en: 'আমাদের কথা', nav_contact_en: 'যোগাযোগ',
   menu: 'Menu', close: 'Close', lang_aria: 'বাংলায় দেখুন', theme_aria: 'Switch theme', cart: 'Cart', cart_aria: 'Cart & calculation',
@@ -617,6 +653,11 @@ function applySettings(st, quiet) {
   if (st.deliveryFee != null && isFinite(+st.deliveryFee)) CONFIG.deliveryFee = Math.max(0, +st.deliveryFee);
   if (toNum(st.advancePct)) CONFIG.advancePct = Math.min(100, Math.max(5, +st.advancePct));
   if (st.codOn != null) CONFIG.codOn = !!st.codOn;
+  if (st.exchangePct != null && isFinite(+st.exchangePct)) CONFIG.exchangePct = Math.min(40, Math.max(0, +st.exchangePct));
+  if (st.sellPct != null && isFinite(+st.sellPct)) CONFIG.sellPct = Math.min(40, Math.max(0, +st.sellPct));
+  if (st.schemeOn != null) CONFIG.schemeOn = !!st.schemeOn;
+  if (toNum(st.schemeMonths)) CONFIG.schemeMonths = Math.min(36, Math.max(3, Math.round(+st.schemeMonths)));
+  if (st.schemeBonus != null && isFinite(+st.schemeBonus)) CONFIG.schemeBonus = Math.min(200, Math.max(0, +st.schemeBonus));
   CONFIG.notice = st.noticeOn ? { bn: st.notice_bn || '', en: st.notice_en || '' } : null;
   if (!quiet) LS.set('mj_settings_cache', st);
 }
@@ -728,6 +769,15 @@ function emblem(opts = {}) {
 
 const ICON = {
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg>',
+  t_tryon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M4 21c1.6-3.6 4.6-5.4 8-5.4s6.4 1.8 8 5.4"/><path d="M6.6 9.6v2.1M17.4 9.6v2.1"/><circle cx="6.6" cy="12.7" r="1.1"/><circle cx="17.4" cy="12.7" r="1.1"/></svg>',
+  t_size: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="13.5" r="6"/><path d="M9.5 7.5 8 5h3z"/><path d="M17 3.5h3.5v17H17M17 7.5h2M17 11.5h2M17 15.5h2"/></svg>',
+  t_exch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9a8 8 0 0 1 13.6-3.4L20 7.5"/><path d="M20 3.5v4h-4"/><path d="M19.5 15a8 8 0 0 1-13.6 3.4L4 16.5"/><path d="M4 20.5v-4h4"/><circle cx="12" cy="12" r="2.8"/></svg>',
+  t_save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></svg>',
+  t_gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="10" width="17" height="10.5" rx="1.6"/><path d="M2.5 6.8h19V10h-19zM12 6.8v13.7"/><path d="M12 6.8C10.4 3.4 6.6 3.4 7.1 5.6 7.5 7.4 10.5 6.8 12 6.8c1.5 0 4.5.6 4.9-1.2.5-2.2-3.3-2.2-4.9 1.2"/></svg>',
+  t_visit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.6"/><path d="M15.5 10.5 21 7.4v9.2l-5.5-3.1"/><circle cx="9" cy="12" r="2.2"/></svg>',
+  t_conv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v17M7.5 20.5h9M4 7h16"/><path d="M4 7 1.8 12.6a2.4 2.4 0 0 0 4.4 0zM20 7l-2.2 5.6a2.4 2.4 0 0 0 4.4 0z"/></svg>',
+  t_cmp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.8"/><rect x="14" y="4" width="7" height="16" rx="1.8"/><path d="M10 9.5h4M10 14.5h4"/></svg>',
+  filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M7 12h10M10 17.5h4"/></svg>',
   appDl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10 18.5h4"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>',
@@ -1048,7 +1098,7 @@ let countedOnce = false;
 function renderRateBoard() {
   const el = $('#rateBoard'); if (!el) return;
   const meta = t(official.from === 'firebase' ? 'rate_meta_live' : official.from === 'file' ? 'rate_meta_file' : 'rate_meta', { d: fdate(official.date) });
-  el.innerHTML = `<div class="rate-grid">${CARATS.map((k, i) => `
+  el.innerHTML = `${sinceChip()}<div class="rate-grid">${CARATS.map((k, i) => `
       <article class="rate glass tilt reveal in" style="animation-delay:${i * .08}s">
         <div class="rate-top"><span class="kt">${ktLabel(k)}</span><span class="tag">${t('official')}</span></div>
         <h3>${t(k)} · ${t(k + '_s')}</h3>
@@ -1058,10 +1108,58 @@ function renderRateBoard() {
       </article>`).join('')}</div>
     <div class="rate-foot glass"><div class="meta"><span class="ic">${ICON.cal}</span><span>${meta}</span></div>
       <span class="lockpill">${ICON.lock}<span>${t('est_note')}</span></span></div>
+    ${rateTrend()}
     <div class="intl-panel glass" id="intlPanel" aria-live="polite"></div>`;
   renderIntlPanel();
+  bindTrend();
   bindTilt(el);
   if (!countedOnce) { countedOnce = true; countUp(el); }
+}
+/* "since your last visit": compared once per page load with the 22K rate this device saw last time */
+let sinceTxt = null;
+function sinceChip() {
+  if (official.from === 'builtin') return '';
+  const now = Math.round(rateOf('k22'));
+  if (sinceTxt === null) {
+    const seen = LS.get('mj_seen', null); sinceTxt = '';
+    if (seen && seen.k22 && seen.k22 !== now && now > 1000) sinceTxt = t(now > seen.k22 ? 'since_up' : 'since_down', { v: money(Math.abs(now - seen.k22)) }) + '|' + (now > seen.k22 ? 'up' : 'down');
+    setTimeout(() => LS.set('mj_seen', { k22: now, at: Date.now() }), 4000);
+  }
+  if (!sinceTxt) return '';
+  const [txt, dir] = sinceTxt.split('|');
+  return `<div class="since glass ${dir}" role="status"><span class="ar">${dir === 'up' ? '▲' : '▼'}</span><span>${esc(txt)}</span></div>`;
+}
+/* rate trend: the shop's recent published 22K rates (sent with each publish from the admin panel) */
+function rateTrend() {
+  const h = Array.isArray(official.hist) ? official.hist.filter(x => x && +x.k22 > 1000).slice(0, 30).reverse() : [];
+  if (h.length < 3) return '';
+  const ys = h.map(x => +x.k22), lo = Math.min(...ys), hi = Math.max(...ys), W = 600, H = 150, pad = 18;
+  const X = (i) => pad + i * (W - pad * 2) / (h.length - 1), Y = (v) => hi === lo ? H / 2 : H - pad - (v - lo) / (hi - lo) * (H - pad * 2.2);
+  const d = h.map((x, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(+x.k22).toFixed(1)).join(' ');
+  return `<div class="trend glass reveal in" id="trend" data-pts='${esc(JSON.stringify(h.map((x, i) => [X(i), Y(+x.k22), +x.k22, x.date || ''])))}'>
+    <div class="tr-h"><div><b>${t('hist_t')}</b><small>${t('hist_sub', { n: dg(h.length) })}</small></div>
+      <div class="tr-hl"><span>${t('hist_hi')} <b>${money(hi)}</b></span><span>${t('hist_lo')} <b>${money(lo)}</b></span></div></div>
+    <div class="tr-box"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="trf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7c34c" stop-opacity=".42"/><stop offset="1" stop-color="#e7c34c" stop-opacity="0"/></linearGradient></defs>
+      <path class="tr-area" d="${d} L${X(h.length - 1)} ${H} L${X(0)} ${H} Z" fill="url(#trf)"/>
+      <path class="tr-line" d="${d}" fill="none" stroke="#e7c34c" stroke-width="2.4" vector-effect="non-scaling-stroke" pathLength="1"/></svg>
+      <i class="tr-dot" style="left:${(X(h.length - 1) / W * 100).toFixed(2)}%;top:${(Y(ys[ys.length - 1]) / H * 100).toFixed(2)}%"></i>
+      <div class="tr-tip" id="trTip" hidden></div></div></div>`;
+}
+function bindTrend() {
+  const el = $('#trend'); if (!el) return;
+  const pts = JSON.parse(el.dataset.pts || '[]'), box = $('.tr-box', el), tip = $('#trTip'), dot = $('.tr-dot', el);
+  const show = raf1((cx) => {
+    const r = box.getBoundingClientRect(), x = (cx - r.left) / r.width * 600;
+    let best = pts[0]; pts.forEach(p => { if (Math.abs(p[0] - x) < Math.abs(best[0] - x)) best = p; });
+    const lx = best[0] / 600 * 100, ly = best[1] / 150 * 100;
+    dot.style.left = lx + '%'; dot.style.top = ly + '%';
+    tip.hidden = false; tip.style.left = Math.min(82, Math.max(18, lx)) + '%';
+    tip.innerHTML = `<b>${money(best[2])}</b><small>${best[3] ? fdate(best[3]) : ''}</small>`;
+  });
+  box.addEventListener('pointermove', e => show(e.clientX), { passive: true });
+  box.addEventListener('pointerdown', e => show(e.clientX), { passive: true });
+  box.addEventListener('pointerleave', () => { tip.hidden = true; const p = pts[pts.length - 1]; dot.style.left = p[0] / 600 * 100 + '%'; dot.style.top = p[1] / 150 * 100 + '%'; });
 }
 /* ▲ / ▼ against the rate the shop published before this one (sent with each publish from the admin panel) */
 function rateChange(k) {
@@ -1142,7 +1240,40 @@ function renderFeatured() {
 /* =====================================================================
    SHOP
    ===================================================================== */
-const shopState = { cat: 'all', q: '', sort: 'feat' };
+const shopState = { cat: 'all', q: '', sort: 'feat', bud: '', badge: '', kt: '' };
+const BUDGETS = [['u50', 0, 50000], ['b50', 50000, 100000], ['b100', 100000, 200000], ['b200', 200000, 500000], ['b500', 500000, Infinity]];
+function shopFilter(list) {
+  const bd = BUDGETS.find(b => b[0] === shopState.bud);
+  return list.filter(p => (!bd || (estimate(p).total >= bd[1] && estimate(p).total < bd[2])) && (!shopState.badge || p.badge === shopState.badge) && (!shopState.kt || p.kt === shopState.kt));
+}
+const filtCount = () => ['bud', 'badge', 'kt'].filter(k => shopState[k]).length;
+function openFilter() {
+  if (!$('#filtDlg')) document.body.insertAdjacentHTML('beforeend', '<dialog class="dlg" id="filtDlg" aria-labelledby="filtT"><div class="dlg-in glass" id="filtBody"></div></dialog>');
+  const draw = () => {
+    const vis = catalog.filter(p => !p.hidden && (shopState.cat === 'all' || p.cat === shopState.cat));
+    const chip = (grp, v, label) => `<button class="cat" type="button" data-f="${grp}" data-v="${v}" aria-pressed="${shopState[grp] === v}">${label}</button>`;
+    $('#filtBody').innerHTML = `<button class="tbtn dlg-x" type="button" data-close-dlg aria-label="${t('close')}">${ICON.x}</button>
+      <h3 id="filtT" class="f-h">${ICON.filter}<span>${t('filter')}</span></h3>
+      <div class="f-grp"><b>${t('f_budget')}</b><div class="f-chips">${chip('bud', '', t('f_any'))}${BUDGETS.map(b => chip('bud', b[0], t('bud_' + b[0]))).join('')}</div></div>
+      <div class="f-grp"><b>${t('f_style')}</b><div class="f-chips">${chip('badge', '', t('f_any'))}${['bridal', 'best', 'new'].map(b => chip('badge', b, t('b_' + b))).join('')}</div></div>
+      <div class="f-grp"><b>${t('f_kt')}</b><div class="f-chips">${chip('kt', '', t('f_any'))}${CARATS.map(k => chip('kt', k, t(k))).join('')}</div></div>
+      <div class="f-foot"><button class="btn btn-line sm" type="button" data-fclear>${t('f_clear')}</button>
+        <button class="btn btn-gold" type="button" data-fdone>${t('f_apply', { n: dg(shopFilter(vis).length) })}</button></div>`;
+  };
+  draw();
+  const d = $('#filtDlg');
+  if (!d._f) {
+    d._f = true;
+    d.addEventListener('click', e => {
+      const c = e.target.closest('[data-f]');
+      if (c) { shopState[c.dataset.f] = c.dataset.v; draw(); renderShop(); return; }
+      if (e.target.closest('[data-fclear]')) { shopState.bud = shopState.badge = shopState.kt = ''; draw(); renderShop(); return; }
+      if (e.target.closest('[data-fdone]')) closeDlg(d);
+    });
+  }
+  openDlg(d);
+}
+function setShopFilter(o) { Object.assign(shopState, o || {}); if (PAGE === 'shop') renderShop(); }
 function renderShop() {
   const grid = $('#shopGrid'); if (!grid) return;
   const vis = catalog.filter(p => !p.hidden);
@@ -1151,13 +1282,14 @@ function renderShop() {
   const sortSel = $('#sort');
   sortSel.innerHTML = ['feat', 'low', 'high', 'light'].map(s => `<option value="${s}" ${shopState.sort === s ? 'selected' : ''}>${t('sort_' + s)}</option>`).join('');
   const q = shopState.q.trim().toLowerCase();
-  let list = vis.filter(p => (shopState.cat === 'all' || p.cat === shopState.cat) &&
-    (!q || [p.name.bn, p.name.en, I18N.bn['cat_' + p.cat], I18N.en['cat_' + p.cat]].some(s => String(s || '').toLowerCase().includes(q))));
+  let list = shopFilter(vis.filter(p => (shopState.cat === 'all' || p.cat === shopState.cat) &&
+    (!q || [p.name.bn, p.name.en, I18N.bn['cat_' + p.cat], I18N.en['cat_' + p.cat]].some(s => String(s || '').toLowerCase().includes(q)))));
+  const fb = $('#filtBtn'); if (fb) { const n = filtCount(); fb.classList.toggle('on', n > 0); $('#filtN').textContent = n ? dg(n) : ''; }
   if (shopState.sort === 'low') list.sort((a, b) => estimate(a).total - estimate(b).total);
   if (shopState.sort === 'high') list.sort((a, b) => estimate(b).total - estimate(a).total);
   if (shopState.sort === 'light') list.sort((a, b) => a.w - b.w);
   grid.innerHTML = list.length ? list.map(productCard).join('')
-    : `<div class="empty glass" style="grid-column:1/-1">${ICON.gem.replace('<svg', '<svg style="width:70px;height:70px;margin:0 auto 12px"')}<h3>${t('no_results')}</h3></div>`;
+    : `<div class="empty glass" style="grid-column:1/-1">${ICON.gem.replace('<svg', '<svg style="width:70px;height:70px;margin:0 auto 12px"')}<h3>${t(filtCount() ? 'f_none' : 'no_results')}</h3>${filtCount() ? `<button class="btn btn-line sm" type="button" data-fclear-shop style="margin-top:12px">${t('f_clear')}</button>` : ''}</div>`;
   $('#priceNote').textContent = t('price_note', { m: dg(CONFIG.making) }) + ' ' + t('photo_note');
   bindTilt(grid);
 }
@@ -1166,9 +1298,64 @@ function bindShop() {
   if (!$('#recentRow')) $('#shopGrid').insertAdjacentHTML('beforebegin', '<div class="recent-row" id="recentRow" hidden></div>');
   const hashCat = (location.hash || '').replace('#', '');
   if (CATS.includes(hashCat)) shopState.cat = hashCat;
+  const qs = new URLSearchParams(location.search);
+  if (CATS.includes(qs.get('cat'))) shopState.cat = qs.get('cat');
+  if (BUDGETS.some(b => b[0] === qs.get('bud'))) shopState.bud = qs.get('bud');
+  if (['bridal', 'best', 'new'].includes(qs.get('badge'))) shopState.badge = qs.get('badge');
+  if (CARATS.includes(qs.get('kt'))) shopState.kt = qs.get('kt');
+  $('#sort').parentElement.insertAdjacentHTML('afterend', `<button class="fbtn" type="button" id="filtBtn" aria-label="${esc(t('filter'))}">${ICON.filter}<span>${t('filter')}</span><b id="filtN"></b></button>`);
+  $('#filtBtn').addEventListener('click', openFilter);
+  $('#shopGrid').addEventListener('click', e => { if (e.target.closest('[data-fclear-shop]')) { shopState.bud = shopState.badge = shopState.kt = ''; renderShop(); } });
   $('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { shopState.cat = b.dataset.cat; renderShop(); } });
   $('#search').addEventListener('input', e => { shopState.q = e.target.value; renderShop(); });
   $('#sort').addEventListener('change', e => { shopState.sort = e.target.value; renderShop(); });
+}
+
+/* compare: up to 3 pieces, kept on this device */
+const cmpList = () => { const l = LS.get('mj_cmp', []); return Array.isArray(l) ? l.filter(id => prod(id)) : []; };
+const cmpHas = (id) => cmpList().includes(id);
+function cmpToggle(id, el) {
+  let l = cmpList();
+  if (l.includes(id)) l = l.filter(x => x !== id);
+  else { if (l.length >= 3) { toast(t('cmp_max'), true); return; } l.push(id); toast(t('cmp_added')); if (el) burst(el, 8); }
+  LS.set('mj_cmp', l); renderCmpPill();
+  if ($('#qvDlg') && $('#qvDlg').open) renderQV();
+}
+function renderCmpPill() {
+  if (PAGE === 'admin' || !document.body) return;
+  const n = cmpList().length;
+  let pill = $('#cmpPill');
+  if (!n) { if (pill) pill.classList.remove('show'); return; }
+  if (!pill) { document.body.insertAdjacentHTML('beforeend', `<button class="cmp-pill glass" type="button" id="cmpPill" data-tool="cmp">${ICON.t_cmp}<span></span></button>`); pill = $('#cmpPill'); }
+  $('span', pill).textContent = t('cmp_n', { n: dg(n) });
+  requestAnimationFrame(() => pill.classList.add('show'));
+}
+
+/* Smart services (tools.js) — loaded only when someone opens one */
+let toolsP = null;
+function loadTools() {
+  if (window.MJ && window.MJ.tools) return Promise.resolve(window.MJ.tools);
+  if (!toolsP) toolsP = new Promise((ok, no) => {
+    const sc = document.createElement('script'); sc.src = 'assets/tools.js'; sc.async = true;
+    sc.onload = () => (window.MJ && window.MJ.tools ? ok(window.MJ.tools) : no(new Error('tools')));
+    sc.onerror = () => { toolsP = null; no(new Error('tools')); };
+    document.head.appendChild(sc);
+  });
+  return toolsP;
+}
+function openTool(id, opt) {
+  document.documentElement.classList.add('tool-wait');
+  return loadTools().then(T => { document.documentElement.classList.remove('tool-wait'); T.open(id, opt || {}); })
+    .catch(() => { document.documentElement.classList.remove('tool-wait'); toast(t('offline'), true); });
+}
+const TOOLS = ['tryon', 'size', 'exch', 'save', 'gift', 'visit', 'conv', 'cmp'];
+function toolCard(id, big) {
+  return `<button class="srv-card glass ${big ? 'big' : ''}" type="button" data-tool="${id}">${big ? `<span class="srv-art" aria-hidden="true"><i class="mirror"></i><span class="sway">${art('earrings', 'ruby')}</span></span>` : ''}<span class="srv-ic">${ICON['t_' + id]}</span>
+    <span class="srv-tx"><b>${t('t_' + id)}</b><small>${t('d_' + id)}</small></span><span class="srv-go" aria-hidden="true">${ICON.arrow}</span></button>`;
+}
+function renderServices() {
+  const h = $('#srvGrid'); if (h) h.innerHTML = ['tryon', 'size', 'exch', 'save', 'gift'].map((id, i) => toolCard(id, i === 0)).join('') + toolCard('visit').replace('srv-card glass ', 'srv-card glass wide ');
+  const all = $('#srvAll'); if (all) all.innerHTML = TOOLS.map((id, i) => toolCard(id, i === 0)).join('');
 }
 
 /* product link: shop.html?p=<id> opens that piece straight away (for WhatsApp / Facebook shares) */
@@ -1220,6 +1407,11 @@ function renderQV() {
           <div class="r"><span>${t('qv_mk', { m: dg(CONFIG.making) })}</span><span>${money(e.making)}</span></div>
         </div>
         <div class="qv-total"><span>${t('qv_total')}</span><b>${money(e.total)}</b></div>
+        <div class="qv-acts">
+          <button class="qa" type="button" data-tool="tryon" data-pid="${p.id}">${ICON.t_tryon}<span>${t('try_on')}</span></button>
+          ${['ring', 'bangles', 'bracelet'].includes(p.cat) ? `<button class="qa" type="button" data-tool="size" data-kind="${p.cat === 'ring' ? 'ring' : 'bangle'}">${ICON.t_size}<span>${t('size_btn')}</span></button>` : ''}
+          <button class="qa ${cmpHas(p.id) ? 'on' : ''}" type="button" data-cmp="${p.id}" aria-pressed="${cmpHas(p.id)}">${ICON.t_cmp}<span>${t(cmpHas(p.id) ? 'cmp_on' : 'cmp_add')}</span></button>
+        </div>
         <div class="stack">
           <button class="btn btn-gold" type="button" data-add="${p.id}" data-kt="${qvState.kt}" ${p.soldOut ? 'disabled' : ''}>${ICON.cartAdd}<span>${t('add_cart')}</span></button>
           <a class="btn btn-wa" href="${waLink(productMsg(p, qvState.kt))}" target="_blank" rel="noopener">${ICON.wa}<span>${t('enquire')}</span></a>
@@ -2616,7 +2808,8 @@ function loadFirebase() {
       const before = official;
       official = { from: 'firebase', date: r.date || todayKey() }; CARATS.forEach(k => { official[k] = toNum(r[k]); });
       if (r.prev && CARATS.every(k => toNum(r.prev[k]))) official.prev = r.prev;
-      LS.set('mj_rates_cache', Object.assign({ date: official.date, prev: official.prev || null }, ...CARATS.map(k => ({ [k]: official[k] }))));
+      if (Array.isArray(r.hist)) official.hist = r.hist.slice(0, 30);
+      LS.set('mj_rates_cache', Object.assign({ date: official.date, prev: official.prev || null, hist: official.hist || null }, ...CARATS.map(k => ({ [k]: official[k] }))));
       if (PAGE === 'pay' && lockState && Date.now() - lockState.at < 20000 && CARATS.some(k => before[k] !== official[k])) ensureLock(true);
       rerenderRates();
     });
@@ -2845,6 +3038,8 @@ function bindGlobal() {
     const qkt = T.closest('[data-qkt]'); if (qkt) { qvState.kt = qkt.dataset.qkt; renderQV(); return; }
     const sh = T.closest('[data-share]'); if (sh) { e.preventDefault(); shareProduct(sh.dataset.share); return; }
     if (T.closest('[data-apk]')) { e.preventDefault(); $('#drawer').classList.remove('open'); openApk(); return; }
+    const tl = T.closest('[data-tool]'); if (tl) { e.preventDefault(); const o = Object.assign({}, tl.dataset); delete o.tool; if (tl.closest('#qvDlg')) closeDlg($('#qvDlg')); openTool(tl.dataset.tool, o); return; }
+    const cm = T.closest('[data-cmp]'); if (cm) { e.preventDefault(); cmpToggle(cm.dataset.cmp, cm); return; }
     if (T.closest('[data-recent-clear]')) { LS.set('mj_recent', []); renderRecent(); return; }
     const tab = T.closest('#tabbar a.on'); if (tab && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
     const cp = T.closest('[data-copy],[data-copy-amt]');
@@ -2890,6 +3085,8 @@ function bindGlobal() {
 function renderAll() {
   applyStatic(); renderChrome(); renderTicker();
   if (PAGE === 'home') { renderHero(); renderRateBoard(); renderFeatured(); renderCatShow(); }
+  if (PAGE === 'home' || PAGE === 'services') renderServices();
+  renderCmpPill();
   if (PAGE === 'account') renderAccount();
   renderPayCards();
   if (PAGE === 'pay') renderCheckout();
@@ -2903,11 +3100,18 @@ function renderAll() {
   renderIntlPanel();
 }
 
+window.MJ = window.MJ || {};
+Object.defineProperties(window.MJ, Object.getOwnPropertyDescriptors({
+  $, $$, t, dg, num, money, esc, ICON, LS, toast, burst, celebrate, openDlg, closeDlg, raf1, CARATS, CATS, GRAM, CONFIG, BUDGETS,
+  rateOf, prod, pName, art, photo, estimate, weightText, bhoriParts, waLink, addProduct, openQV, copyText, ktLabel, fdate, spriteHTML,
+  cmpList, cmpToggle, setShopFilter, go, wish, PAGE, reduce, fine,
+  get lang() { return lang; }, get catalog() { return catalog; }, get official() { return official; }, get buyer() { return buyer; }
+}));
 if (PAGE === 'admin') {
   document.body.insertAdjacentHTML('afterbegin', spriteHTML());
   document.body.insertAdjacentHTML('beforeend', '<div class="toast glass" id="toast" role="status" aria-live="polite"></div>');
   bindCart();
-  window.MJ = {
+  Object.defineProperties(window.MJ, Object.getOwnPropertyDescriptors({
     CONFIG, BUILTIN, PRODUCTS, CATS, CARATS, I18N, GRAM, ICON,
     t, dg, num, money, pct, esc, fdate, ftime, weightText, words, toNum, art, emblem, imgSrc, photo, toast, LS, ST_KEY, ST_CLS,
     get lang() { return lang; }, set lang(v) { lang = v === 'en' ? 'en' : 'bn'; LS.set('mj_lang', lang); },
@@ -2921,7 +3125,7 @@ if (PAGE === 'admin') {
     addProduct, totals, calc, buildInvoice, orderDoc, commitInvoice,
     clearPOS() { cart = []; buyer = { name: '', phone: '', addr: '', disc: '', vat: '', adv: '' }; saveCart(); saveBuyer(); renderCart(); $$('[data-b]').forEach(i => { i.value = ''; }); },
     openInvoice(inv) { LS.set('mj_invoice', Object.assign({}, inv, { adminView: true })); window.open('invoice.html', '_blank', 'noopener'); }
-  };
+  }));
   document.dispatchEvent(new CustomEvent('mj:ready'));
   initAutoUpdate();
   return;
@@ -2951,6 +3155,11 @@ if (['home', 'shop', 'about', 'contact', 'calc'].includes(PAGE)) (window.request
 else loadFirebase();
 if (PAGE === 'pay' || PAGE === 'invoice') loadSslConfig();
 renderRecent(); openWanted();
+if (PAGE === 'services' || PAGE === 'home') {
+  const want = (location.hash || '').slice(1);
+  if (TOOLS.includes(want)) setTimeout(() => openTool(want), PAGE === 'home' ? 600 : 250);
+  if (PAGE === 'services') addEventListener('hashchange', () => { const w = location.hash.slice(1); if (TOOLS.includes(w)) openTool(w); });
+}
 addEventListener('offline', () => toast(t('offline'), true));
 addEventListener('online', () => toast(t('online')));
 initApp();

@@ -94,6 +94,8 @@ const A = {
   dl_home: ['হোম ডেলিভারি', 'Home delivery'], dl_pickup: ['দোকান থেকে নেবে', 'Pickup at shop'], plan_advance: ['অগ্রিম', 'Advance'], plan_full: ['পুরো টাকা', 'Full payment'],
   plan_cod: ['ক্যাশ অন ডেলিভারি', 'Cash on delivery'], plan_shop: ['দোকানে পরিশোধ', 'Pay at shop'], refs: ['রেফারেন্স ছবি', 'Reference photos'],
   collected: ['টাকা পেয়েছি · হস্তান্তর', 'Cash collected · delivered'], mailed: ['গ্রাহককে ইমেইল পাঠানো হয়েছে', 'Customer emailed'],
+  set_exch: ['পুরনো সোনা বদলে কর্তন (%) — বাজুস ৯', 'Old gold exchange deduction (%) — BAJUS 9'], set_sell: ['পুরনো সোনা কিনে নিলে কর্তন (%) — বাজুস ১৫', 'Old gold buy-back deduction (%) — BAJUS 15'],
+  set_scheme: ['স্বর্ণ সঞ্চয় স্কিম চালু (গ্রাহক যোগ দিতে পারবেন)', 'Gold savings scheme is on (customers can join)'], set_sch_m: ['স্কিমের মেয়াদ (মাস)', 'Scheme length (months)'], set_sch_b: ['দোকানের উপহার (এক কিস্তির %)', "Shop's gift (% of one instalment)"],
   set_fee: ['হোম ডেলিভারি চার্জ (৳)', 'Home delivery charge (৳)'], set_adv: ['কাস্টম অর্ডারে অগ্রিম (%)', 'Advance for custom orders (%)'], set_cod: ['ক্যাশ অন ডেলিভারি চালু', 'Allow cash on delivery'],
   online: ['অনলাইন (SSLCommerz)', 'Online (SSLCommerz)'], show_more: ['আরও দেখুন ({n})', 'Show more ({n})'],
   customers: ['গ্রাহক', 'Customers'], ch_sales: ['গত ১৪ দিনের বিক্রি', 'Sales — last 14 days'], ch_status: ['অর্ডারের অবস্থা', 'Order status'],
@@ -378,7 +380,10 @@ $('#rateForm').addEventListener('submit', async e => {
   const btn = $('#rPublish'); btn.disabled = true;
   // the last published rate that differs from today's — shown to customers as ▲ / ▼
   const prev = rateHist.find(h => h && CARATS.every(k => +h[k] > 0) && CARATS.some(k => Math.round(+h[k]) !== r[k]));
-  try { await fb.publishRates(r, user && user.email, prev || null); ratesDirty = false; MJ.toast(a('published')); } catch (err) { fail(err); }
+  // the last 30 published rates (newest first) go out with the public rate, for the trend chart on the home page
+  const seen = new Set([r.date]), hist = [{ date: r.date, k22: r.k22, k21: r.k21, k18: r.k18, trad: r.trad }];
+  rateHist.forEach(h => { if (h && h.date && !seen.has(h.date) && +h.k22 > 0 && hist.length < 30) { seen.add(h.date); hist.push({ date: h.date, k22: +h.k22, k21: +h.k21, k18: +h.k18, trad: +h.trad }); } });
+  try { await fb.publishRates(r, user && user.email, prev || null, hist); ratesDirty = false; MJ.toast(a('published')); } catch (err) { fail(err); }
   btn.disabled = false;
 });
 
@@ -644,6 +649,11 @@ function renderSettings() {
   $('#sFee').value = settings.deliveryFee != null ? settings.deliveryFee : C.deliveryFee;
   $('#sAdv').value = settings.advancePct != null ? settings.advancePct : C.advancePct;
   $('#sCod').checked = settings.codOn != null ? !!settings.codOn : C.codOn;
+  $('#sExch').value = settings.exchangePct != null ? settings.exchangePct : C.exchangePct;
+  $('#sSell').value = settings.sellPct != null ? settings.sellPct : C.sellPct;
+  $('#sScheme').checked = settings.schemeOn != null ? !!settings.schemeOn : C.schemeOn;
+  $('#sSchM').value = settings.schemeMonths || C.schemeMonths;
+  $('#sSchB').value = settings.schemeBonus != null ? settings.schemeBonus : C.schemeBonus;
   $('#sNoticeOn').checked = !!settings.noticeOn; $('#sNoticeBn').value = settings.notice_bn || ''; $('#sNoticeEn').value = settings.notice_en || '';
 }
 $('#setForm').addEventListener('input', () => { setDirty = true; });
@@ -651,6 +661,8 @@ $('#setForm').addEventListener('submit', async e => {
   e.preventDefault();
   const st = { making: +toNum($('#sMaking').value), lockMinutes: Math.round(toNum($('#sLock').value)) || 15, bkash: $('#sBkash').value.trim(), nagad: $('#sNagad').value.trim(),
     deliveryFee: Math.max(0, Math.round(toNum($('#sFee').value))), advancePct: Math.min(100, Math.max(5, Math.round(toNum($('#sAdv').value)) || 30)), codOn: $('#sCod').checked,
-    noticeOn: $('#sNoticeOn').checked, notice_bn: $('#sNoticeBn').value.trim(), notice_en: $('#sNoticeEn').value.trim() };
+    noticeOn: $('#sNoticeOn').checked, notice_bn: $('#sNoticeBn').value.trim(), notice_en: $('#sNoticeEn').value.trim(),
+    exchangePct: Math.min(40, Math.max(0, +toNum($('#sExch').value))), sellPct: Math.min(40, Math.max(0, +toNum($('#sSell').value))),
+    schemeOn: $('#sScheme').checked, schemeMonths: Math.min(36, Math.max(3, Math.round(toNum($('#sSchM').value)) || 11)), schemeBonus: Math.min(200, Math.max(0, +toNum($('#sSchB').value))) };
   try { await fb.saveSettings(st); setDirty = false; MJ.toast(a('saved')); } catch (err) { fail(err); }
 });

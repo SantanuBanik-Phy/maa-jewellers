@@ -12,6 +12,8 @@
     <string name="sc_rates_long">আজকের স্বর্ণের দর</string>
     <string name="sc_calc">দাম হিসাব</string>
     <string name="sc_calc_long">গহনার দাম হিসাব</string>
+    <string name="sc_services">স্মার্ট সেবা</string>
+    <string name="sc_services_long">পরে দেখুন, মাপ ও পুরনো সোনার দাম</string>
     <string name="sc_track">আমার অর্ডার</string>
     <string name="sc_track_long">অর্ডার ট্র্যাক করুন</string>
 

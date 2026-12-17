@@ -27,16 +27,16 @@
         <categories android:name="android.intent.category.LAUNCHER" />
     </shortcut>
     <shortcut
-        android:shortcutId="calc"
+        android:shortcutId="services"
         android:enabled="true"
-        android:icon="@drawable/sc_calc"
-        android:shortcutShortLabel="@string/sc_calc"
-        android:shortcutLongLabel="@string/sc_calc_long">
+        android:icon="@drawable/sc_services"
+        android:shortcutShortLabel="@string/sc_services"
+        android:shortcutLongLabel="@string/sc_services_long">
         <intent
             android:action="android.intent.action.MAIN"
             android:targetPackage="com.maajewellers.app"
             android:targetClass="com.maajewellers.app.LauncherActivity"
-            android:data="https://maa-jewellers-shop.vercel.app/calculator.html" />
+            android:data="https://maa-jewellers-shop.vercel.app/services.html" />
         <categories android:name="android.intent.category.LAUNCHER" />
     </shortcut>
     <shortcut
